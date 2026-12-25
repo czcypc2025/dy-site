@@ -12,7 +12,7 @@ window.SULIU_DATA = {
     "image": "assets/banner-shentan.svg",
     "link": "",
     "title": "神探出品 精益求精",
-    "subtitle": "安卓与苹果系列  · 全网专供"
+    "subtitle": "神探溯流 · 逆流而上"
   },
   "ios": {
     "enabled": true,
