@@ -119,15 +119,15 @@
     return `<article class="card">
       <div class="card-head">
         <div class="icon" style="${iconStyle(a)}">${iconHtml(a)}</div>
-        <div>
-          <div class="card-name">${esc(a.name)}${a.recommended ? '<span class="badge rec">推荐</span>' : ''}</div>
-          <div class="card-meta"><span class="badge cat">${esc(a._leaf.name)}</span>${a.version ? '<span>' + esc(a.version) + '</span>' : ''}${a.size ? '<span>' + esc(a.size) + '</span>' : ''}</div>
+        <div class="card-id">
+          <div class="card-name">${esc(a.name)}${a.recommended ? '<span class="rec-tag">荐</span>' : ''}</div>
+          <div class="card-sub">${esc(a._sub.name)} · ${esc(a._leaf.name)}</div>
         </div>
       </div>
-      <p class="card-summary">${esc(a.summary || '暂无简介')}</p>
+      <p class="card-summary">${esc(a.summary || '暂无应用说明')}</p>
       <div class="card-foot">
-        <button class="btn btn-ghost" data-detail="${a.id}">查看详情</button>
-        <button class="btn btn-primary btn-block" data-dl="${a.id}">下载</button>
+        <button class="link-btn" data-detail="${a.id}">详情 ›</button>
+        <button class="btn btn-primary btn-sm" data-dl="${a.id}">下载</button>
       </div>
     </article>`;
   }
@@ -158,8 +158,8 @@
     host.innerHTML = groupList.map(g => `
       <section class="group">
         <div class="group-head">
+          <h3 class="group-title">${esc(g.leaf.name)}<small>${g.items.length} 款</small></h3>
           <div class="group-crumb">${esc(g.top.name)} <i>›</i> ${esc(g.sub.name)}</div>
-          <h3 class="group-title">${esc(g.leaf.name)}<small>${g.items.length} 款应用</small></h3>
         </div>
         <div class="grid">${g.items.map(cardHtml).join('')}</div>
       </section>`).join('');
