@@ -4,6 +4,7 @@ window.SULIU_DATA = {
     "name": "神探系列",
     "tagline": "专属定制 · 精选应用",
     "footer": "© 2026 神探出品 必是精品  · 站长 ST - SLIOS",
+    "themeMode": "software",
     "theme": "#e6b45a"
   },
   "banner": {
