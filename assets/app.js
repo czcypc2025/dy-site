@@ -50,7 +50,8 @@
     clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.remove('show'), 2400);
   }
 
-  if (site.theme) {
+  const themeMode = document.documentElement.dataset.theme === 'software' ? 'software' : 'dark-gold';
+  if (site.theme && themeMode !== 'software') {
     document.documentElement.style.setProperty('--primary', site.theme);
     document.documentElement.style.setProperty('--primary-dark', site.theme);
   }
