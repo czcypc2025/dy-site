@@ -84,32 +84,63 @@
   }
 
   $('appCount').textContent = `${tops.length} 个一级 · ${subs.length} 个系列 · ${apps.length} 款应用`;
-  let activeTop = 0, activeSub = 0, keyword = '';
+  let activeTop = 0, activeSub = 0, activeLeaf = 0, moreOpen = false, keyword = '';
 
   function renderTabs() {
     const items = [{ id: 0, name: '全部应用', count: enriched.length },
       ...tops.map(t => ({ ...t, count: enriched.filter(a => a._top.id === t.id).length }))];
+    const picked = activeLeaf ? leaves.find(l => l.id === activeLeaf) : (activeSub ? subs.find(s => s.id === activeSub) : null);
+    const moreLabel = picked ? esc(picked.name) : '更多';
     $('tabs').innerHTML = items.map(c =>
-      `<button class="tab ${activeTop === c.id ? 'active' : ''}" data-top="${c.id}">${esc(c.name)}<small>${c.count}</small></button>`
-    ).join('');
-    $('tabs').querySelectorAll('.tab').forEach(btn => btn.addEventListener('click', () => {
-      activeTop = Number(btn.dataset.top); activeSub = 0; renderTabs(); renderSubTabs(); renderSections();
+      `<button class="tab ${activeTop === c.id && !activeSub && !activeLeaf ? 'active' : ''}" data-top="${c.id}">${esc(c.name)}<small>${c.count}</small></button>`
+    ).join('') + (subs.length || leaves.length
+      ? `<button class="tab tab-more ${picked ? 'active-sub' : ''} ${moreOpen ? 'open' : ''}" id="moreBtn" type="button" aria-expanded="${moreOpen}">${moreLabel}<span class="caret">▾</span></button>`
+      : '');
+    $('tabs').querySelectorAll('[data-top]').forEach(btn => btn.addEventListener('click', () => {
+      activeTop = Number(btn.dataset.top); activeSub = 0; activeLeaf = 0; moreOpen = false;
+      renderTabs(); renderMore(); renderSections();
     }));
+    const moreBtn = $('moreBtn');
+    if (moreBtn) moreBtn.addEventListener('click', () => {
+      moreOpen = !moreOpen; renderTabs(); renderMore();
+    });
   }
 
-  function renderSubTabs() {
-    const scope = activeTop ? subs.filter(s => s.parent_id === activeTop) : subs;
-    const box = $('subTabs');
-    if (!scope.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
-    box.style.display = 'flex';
-    const items = [{ id: 0, name: '全部系列', count: enriched.filter(a => !activeTop || a._top.id === activeTop).length },
-      ...scope.map(s => ({ ...s, count: enriched.filter(a => a._sub.id === s.id).length }))];
-    box.innerHTML = `<span class="subtabs-label">系列</span>` + items.map(s =>
-      `<button class="subtab ${activeSub === s.id ? 'active' : ''}" data-sub="${s.id}">${esc(s.name)}<small>${s.count}</small></button>`
-    ).join('');
-    box.querySelectorAll('.subtab').forEach(btn => btn.addEventListener('click', () => {
-      activeSub = Number(btn.dataset.sub); renderSubTabs(); renderSections();
+  function renderMore() {
+    const box = $('morePanel');
+    if (!box) return;
+    if (!moreOpen) { box.hidden = true; box.innerHTML = ''; return; }
+    const scopeTops = tops.length ? tops : [{ id: 0, name: '全部分类' }];
+    const groups = scopeTops.map(t => {
+      const scopeSubs = subs.filter(s => (!t.id || s.parent_id === t.id) && enriched.some(a => a._sub.id === s.id));
+      const subBlocks = scopeSubs.map(s => {
+        const leafList = leaves.filter(l => l.parent_id === s.id && enriched.some(a => a._leaf.id === l.id));
+        const subCount = enriched.filter(a => a._sub.id === s.id).length;
+        const isSub = activeSub === s.id && !activeLeaf;
+        return `<div class="more-cat">
+          <button class="more-sub ${isSub ? 'active' : ''}" data-top="${t.id}" data-sub="${s.id}">${esc(s.name)}<small>${subCount}</small></button>
+          ${leafList.length ? `<div class="more-leaves">${leafList.map(l => {
+            const n = enriched.filter(a => a._leaf.id === l.id).length;
+            return `<button class="more-leaf ${activeLeaf === l.id ? 'active' : ''}" data-top="${t.id}" data-sub="${s.id}" data-leaf="${l.id}">${esc(l.name)}<small>${n}</small></button>`;
+          }).join('')}</div>` : ''}
+        </div>`;
+      }).join('');
+      return `<div class="more-group">
+        <div class="more-group-head"><span>${esc(t.name)}</span><small>${enriched.filter(a => !t.id || a._top.id === t.id).length} 款</small></div>
+        <div class="more-cats">${subBlocks || '<span class="more-none">暂无二级分类</span>'}</div>
+      </div>`;
+    }).join('');
+    box.innerHTML = `<div class="more-panel-head"><span>选择更多分类</span><button type="button" id="moreReset">查看全部应用</button></div>${groups}`;
+    box.hidden = false;
+    box.querySelectorAll('[data-sub]').forEach(btn => btn.addEventListener('click', () => {
+      activeTop = Number(btn.dataset.top); activeSub = Number(btn.dataset.sub); activeLeaf = Number(btn.dataset.leaf || 0);
+      moreOpen = false; renderTabs(); renderMore(); renderSections();
     }));
+    const reset = $('moreReset');
+    if (reset) reset.addEventListener('click', () => {
+      activeTop = 0; activeSub = 0; activeLeaf = 0; moreOpen = false;
+      renderTabs(); renderMore(); renderSections();
+    });
   }
 
   function downloadCount(a) {
@@ -131,6 +162,7 @@
     const list = enriched.filter(a =>
       (!activeTop || a._top.id === activeTop) &&
       (!activeSub || a._sub.id === activeSub) &&
+      (!activeLeaf || a._leaf.id === activeLeaf) &&
       (!kw || (a.name + ' ' + (a.summary || '') + ' ' + pathOf(a)).toLowerCase().includes(kw))
     ).sort((a, b) => (b.recommended ? 1 : 0) - (a.recommended ? 1 : 0) || (a.id || 0) - (b.id || 0));
 
@@ -193,7 +225,15 @@
   $('modalMask').addEventListener('click', e => { if (e.target === $('modalMask')) $('modalMask').classList.remove('show'); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') $('modalMask').classList.remove('show'); });
 
-  renderTabs(); renderSubTabs(); renderSections();
+  renderTabs(); renderMore(); renderSections();
+  document.addEventListener('click', e => {
+    if (!moreOpen) return;
+    if (e.target.closest && e.target.closest('#tabs, #morePanel')) return;
+    moreOpen = false; renderTabs(); renderMore();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && moreOpen) { moreOpen = false; renderTabs(); renderMore(); }
+  });
   const q = new URLSearchParams(location.search).get('id');
   if (q) openDetail(Number(q));
 
