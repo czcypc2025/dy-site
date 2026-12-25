@@ -195,4 +195,43 @@
   renderTabs(); renderSubTabs(); renderSections();
   const q = new URLSearchParams(location.search).get('id');
   if (q) openDetail(Number(q));
+
+  /** 非独立浏览器 / App 内置 WebView 提示用浏览器打开 */
+  (function () {
+    const ua = navigator.userAgent || '';
+    const force = new URLSearchParams(location.search).get('browser_tip') === '1';
+    const inApp = /MicroMessenger|WeChat|QQ\/|MQQBrowser|Weibo|DingTalk|AlipayClient|wxwork|WeCom|Lark|Feishu|UCBrowser|Quark|baiduboxapp|toutiao|ByteLocale|bili/i.test(ua);
+    const standard = /(Chrome|Chromium|Edg|OPR|Safari|Firefox)/i.test(ua) && !inApp;
+    if (!force && !inApp && standard) return;
+    const box = $('browserTip');
+    if (!box) return;
+    const isIOS = /iPhone|iPad|iPod/i.test(ua);
+    const isAndroid = /Android/i.test(ua);
+    $('browserTipSteps').innerHTML = isIOS
+      ? '点击右上角 <b>···</b> → 选择 <b>在 Safari 中打开</b>'
+      : isAndroid
+        ? '点击右上角 <b>···</b> → 选择 <b>在浏览器中打开</b>'
+        : '请复制当前网址，在 <b>Chrome / Edge</b> 等浏览器中打开';
+    let closed = false;
+    try { closed = sessionStorage.getItem('shentan_browser_tip_closed') === '1'; } catch (e) {}
+    if (force || !closed) box.hidden = false;
+    $('browserTipContinue').addEventListener('click', () => {
+      box.hidden = true;
+      try { sessionStorage.setItem('shentan_browser_tip_closed', '1'); } catch (e) {}
+    });
+    $('browserTipCopy').addEventListener('click', () => {
+      const url = location.href.split('#')[0];
+      const done = () => toast('网址已复制，请粘贴到浏览器打开');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done).catch(() => fallback());
+      } else fallback();
+      function fallback() {
+        const t = document.createElement('textarea');
+        t.value = url; t.style.position = 'fixed'; t.style.opacity = '0';
+        document.body.appendChild(t); t.select();
+        try { document.execCommand('copy'); done(); } catch (e) { toast('请手动复制地址栏网址'); }
+        t.remove();
+      }
+    });
+  })();
 })();
