@@ -40,3 +40,7 @@
 - 域名 DNS：`CNAME  st  czcypc2025.github.io`
 - 仓库根目录 `CNAME` 文件内容：`st.slios.cn`
 - GitHub Pages 自动签发并续期 HTTPS 证书
+
+## 网站风格
+
+后台「系统设置 → 网站风格」可在「暗黑金档案风」与「软件行业风」之间切换，保存后自动同步到 `st.slios.cn` 与 `dy.slios.cn`。也可用 `?theme=software` 或 `?theme=dark-gold` 临时预览指定风格。
