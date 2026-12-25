@@ -99,17 +99,25 @@
     });
   }
 
-  async function uploadToGithub(file, cfg) {
-    const ext = (file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 8) || 'bin';
-    const path = `assets/uploads/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
+  // 同步镜像站点：dy.slios.cn 由 czcypc2025/dy-site 独立托管（GitHub Pages 单站只能绑定一个自定义域名）
+  const MIRROR_REPOS = () => [{ owner: 'czcypc2025', repo: 'dy-site', branch: 'main' }];
+
+  async function uploadOne(file, cfg, path, content) {
     const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${path}`;
-    const content = await fileToBase64(file);
     const r = await fetch(url, {
       method: 'PUT',
       headers: { Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
       body: JSON.stringify({ message: 'Upload asset ' + path, content, branch: cfg.branch || 'main' })
     });
     if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.message || ('HTTP ' + r.status)); }
+  }
+
+  async function uploadToGithub(file, cfg) {
+    const ext = (file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 8) || 'bin';
+    const path = `assets/uploads/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
+    const content = await fileToBase64(file);
+    await uploadOne(file, cfg, path, content);
+    MIRROR_REPOS().forEach(m => uploadOne(file, { ...m, token: cfg.token }, path, content).catch(() => {}));
     return path;
   }
 
@@ -150,7 +158,7 @@
     el.innerHTML = src ? `<img src="${esc(assetUrl(src))}" alt="预览">` : '<span>预览</span>';
   }
 
-  async function pushToGithub(cfg, message) {
+  async function pushOne(cfg, message) {
     const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/data.js`;
     const headers = { Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' };
     const g = await fetch(url + '?ref=' + encodeURIComponent(cfg.branch || 'main'), { headers });
@@ -163,6 +171,12 @@
     if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.message || ('HTTP ' + r.status)); }
     const rj = await r.json();
     return rj.commit && rj.commit.sha;
+  }
+
+  async function pushToGithub(cfg, message) {
+    const sha = await pushOne(cfg, message);
+    MIRROR_REPOS().forEach(m => pushOne({ ...m, token: cfg.token }, message).catch(() => {}));
+    return sha;
   }
 
   async function pullFromGithub(cfg) {
@@ -442,7 +456,7 @@
   function viewExport() {
     const cfg = getSync(), text = exportText(), ready = Boolean(cfg.token), st = getSyncState();
     return `<div class="card"><h3><span class="dot"></span>Git 自动同步设置</h3>
-      <div class="tip ${ready ? 'ok' : 'warn'}">${ready ? '✅ 自动同步已启用：任意页面点击「添加 / 保存 / 编辑 / 删除」后，会自动提交 <code>data.js</code> 到 GitHub，约 1 分钟公网生效。图片与安装包上传也会自动存入仓库 <code>assets/uploads/</code>。' : '⚠️ 自动同步已关闭：当前修改只保存在本浏览器；点击下方「恢复内置令牌」即可开启。'}</div>
+      <div class="tip ${ready ? 'ok' : 'warn'}">${ready ? '✅ 自动同步已启用：任意页面点击「添加 / 保存 / 编辑 / 删除」后，会自动提交 <code>data.js</code> 到 <code>st.slios.cn</code> 与 <code>dy.slios.cn</code> 两个站点，约 1 分钟公网生效。图片与安装包上传也会自动同步到两个仓库的 <code>assets/uploads/</code>。' : '⚠️ 自动同步已关闭：当前修改只保存在本浏览器；点击下方「恢复内置令牌」即可开启。'}</div>
       ${st.at ? `<div class="tip ${st.ok === false ? 'warn' : ''}">${st.ok === false ? '❌' : '✔'} 最近一次同步：${esc(st.at)}${st.sha ? ' · 提交 <code>' + esc(st.sha.slice(0, 7)) + '</code>' : ''}（仓库：<code>${esc(cfg.owner)}/${esc(cfg.repo)}</code>）</div>` : ''}
       <form id="syncForm">
         <div class="flags"><label><input type="checkbox" name="auto" ${cfg.auto ? 'checked' : ''}> 保存修改时自动同步到 Git</label></div>

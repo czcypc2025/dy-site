@@ -2,7 +2,7 @@
 
 纯 HTML / CSS / JS 构建，**无需数据库、无需 PHP 服务器**，由 GitHub Pages 直接托管运行。
 
-- 前台首页：`https://st.slios.cn/`
+- 前台首页：`https://st.slios.cn/`（镜像：`https://dy.slios.cn/`）
 - 管理入口：`https://st.slios.cn/cypc/`（默认 龙叔 / baomso，前台已不显示入口）
 - IOS定制入口：`https://vv.lpwfk.cn`（可在后台「系统设置 → IOS定制」修改）
 
@@ -27,7 +27,9 @@
 
 ## 自动同步（已预配置）
 
-后台已内置仓库自动同步令牌，**打开后台登录后无需任何配置**：点击添加 / 编辑 / 删除 / 上架 / 保存设置，都会自动把最新 `data.js` 提交到 `czcypc2025/czcypc2025.github.io` 的 `main` 分支，约 1 分钟后公网生效；图片与安装包也会直接上传到仓库 `assets/uploads/`。
+后台已内置仓库自动同步令牌，**打开后台登录后无需任何配置**：点击添加 / 编辑 / 删除 / 上架 / 保存设置，都会自动把最新 `data.js` 同时提交到 `czcypc2025/czcypc2025.github.io`（`st.slios.cn`）与 `czcypc2025/dy-site`（`dy.slios.cn`）两个仓库的 `main` 分支，约 1 分钟后公网生效；图片与安装包也会同步上传到两个仓库的 `assets/uploads/`。
+
+> GitHub Pages 单个站点只能绑定一个自定义域名，因此两个域名分别由两个 Pages 仓库托管，后台统一双写。
 
 「Git 自动同步」页支持：立即同步一次、暂停/恢复内置令牌、填入自有令牌覆盖、复制或下载 `data.js` 兜底。
 
