@@ -103,7 +103,7 @@
     box.style.display = 'flex';
     const items = [{ id: 0, name: '全部系列', count: enriched.filter(a => !activeTop || a._top.id === activeTop).length },
       ...scope.map(s => ({ ...s, count: enriched.filter(a => a._sub.id === s.id).length }))];
-    box.innerHTML = `<span class="subtabs-label">二级分类</span>` + items.map(s =>
+    box.innerHTML = `<span class="subtabs-label">系列</span>` + items.map(s =>
       `<button class="subtab ${activeSub === s.id ? 'active' : ''}" data-sub="${s.id}">${esc(s.name)}<small>${s.count}</small></button>`
     ).join('');
     box.querySelectorAll('.subtab').forEach(btn => btn.addEventListener('click', () => {
@@ -115,21 +115,14 @@
     const key = 'shentan_dl_' + a.id;
     return (Number(a.downloads) || 0) + (Number(localStorage.getItem(key)) || 0);
   }
-  function cardHtml(a) {
-    return `<article class="card">
-      <div class="card-head">
-        <div class="icon" style="${iconStyle(a)}">${iconHtml(a)}</div>
-        <div class="card-id">
-          <div class="card-name">${esc(a.name)}${a.recommended ? '<span class="rec-tag">荐</span>' : ''}</div>
-          <div class="card-sub">${esc(a._sub.name)} · ${esc(a._leaf.name)}</div>
-        </div>
-      </div>
-      <p class="card-summary">${esc(a.summary || '暂无应用说明')}</p>
-      <div class="card-foot">
-        <button class="link-btn" data-detail="${a.id}">详情 ›</button>
-        <button class="btn btn-primary btn-sm" data-dl="${a.id}">下载</button>
-      </div>
-    </article>`;
+  function rowHtml(a) {
+    return `<div class="app-row">
+      <button class="app-row-main" data-detail="${a.id}" title="${esc(a.name)} · 查看详情">
+        <span class="icon" style="${iconStyle(a)}">${iconHtml(a)}</span>
+        <span class="app-row-name">${esc(a.name)}</span>
+      </button>
+      <button class="dl-btn" data-dl="${a.id}" title="下载 ${esc(a.name)}">下载</button>
+    </div>`;
   }
 
   function renderSections() {
@@ -155,14 +148,14 @@
     const groupList = Object.values(groups).sort((x, y) =>
       (x.top.sort || 0) - (y.top.sort || 0) || (x.sub.sort || 0) - (y.sub.sort || 0) || (x.leaf.sort || 0) - (y.leaf.sort || 0)
     );
-    host.innerHTML = groupList.map(g => `
+    host.innerHTML = '<div class="group-grid">' + groupList.map(g => `
       <section class="group">
         <div class="group-head">
-          <h3 class="group-title">${esc(g.leaf.name)}<small>${g.items.length} 款</small></h3>
-          <div class="group-crumb">${esc(g.top.name)} <i>›</i> ${esc(g.sub.name)}</div>
+          <h3 class="group-title" title="${esc(g.top.name)} › ${esc(g.sub.name)} › ${esc(g.leaf.name)}"><span>${esc(g.leaf.name)}</span></h3>
+          <span class="group-count">${g.items.length}</span>
         </div>
-        <div class="grid">${g.items.map(cardHtml).join('')}</div>
-      </section>`).join('');
+        <div class="app-list">${g.items.map(rowHtml).join('')}</div>
+      </section>`).join('') + '</div>';
 
     host.querySelectorAll('[data-detail]').forEach(b => b.addEventListener('click', () => openDetail(Number(b.dataset.detail))));
     host.querySelectorAll('[data-dl]').forEach(b => b.addEventListener('click', () => doDownload(Number(b.dataset.dl))));
