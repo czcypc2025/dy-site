@@ -17,9 +17,9 @@ window.SULIU_DATA = {
   "ios": {
     "enabled": true,
     "badge": "APPLE ST SLIOS",
-    "title": "IOS定制",
+    "title": "GO定制",
     "subtitle": "IOS端精品 专属定制入口",
-    "button": "立即进入",
+    "button": "进入",
     "link": "https://vv.lpwfk.cn",
     "image": ""
   },
