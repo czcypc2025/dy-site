@@ -213,13 +213,7 @@
       : isAndroid
         ? '点击右上角 <b>···</b> → 选择 <b>在浏览器中打开</b>'
         : '请复制当前网址，在 <b>Chrome / Edge</b> 等浏览器中打开';
-    let closed = false;
-    try { closed = sessionStorage.getItem('shentan_browser_tip_closed') === '1'; } catch (e) {}
-    if (force || !closed) box.hidden = false;
-    $('browserTipContinue').addEventListener('click', () => {
-      box.hidden = true;
-      try { sessionStorage.setItem('shentan_browser_tip_closed', '1'); } catch (e) {}
-    });
+    box.hidden = false;
     $('browserTipCopy').addEventListener('click', () => {
       const url = location.href.split('#')[0];
       const done = () => toast('网址已复制，请粘贴到浏览器打开');
