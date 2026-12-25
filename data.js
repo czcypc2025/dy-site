@@ -4,7 +4,6 @@ window.SULIU_DATA = {
     "name": "神探系列",
     "tagline": "专属定制 · 精选应用",
     "footer": "© 2026 神探出品 必是精品  · 站长 ST - SLIOS",
-    "themeMode": "software",
     "theme": "#e6b45a"
   },
   "banner": {
@@ -17,7 +16,7 @@ window.SULIU_DATA = {
   "ios": {
     "enabled": true,
     "badge": "APPLE ST SLIOS",
-    "title": "定制",
+    "title": "IOS定制",
     "subtitle": "IOS端精品 专属定制入口",
     "button": "立即进入",
     "link": "https://vv.lpwfk.cn",
