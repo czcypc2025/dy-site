@@ -216,7 +216,7 @@
   });
   $('logoutBtn').addEventListener('click', () => { sessionStorage.removeItem(SESS_KEY); $('adminView').style.display = 'none'; $('loginView').style.display = 'grid'; });
   function showAdmin() {
-    $('loginView').style.display = 'none'; $('adminView').style.display = 'flex'; render();
+    $('loginView').style.display = 'none'; $('adminView').style.display = ''; render();
     const cfg = getSync();
     if (cfg.token) {
       pullFromGithub(cfg).then(({ data }) => {
