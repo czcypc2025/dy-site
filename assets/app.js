@@ -1,0 +1,205 @@
+(function () {
+  const D = window.SULIU_DATA || { site: {}, banner: {}, ios: {}, categories: [], apps: [] };
+  const site = D.site || {};
+  const banner = D.banner || {};
+  const ios = D.ios || { enabled: true, link: 'https://vv.lpwfk.cn' };
+  const allCats = (D.categories || []).filter(c => c.visible !== false);
+  const byId = {};
+  allCats.forEach(c => { byId[c.id] = c; });
+  const lv = n => allCats.filter(c => (Number(c.level) || (c.parent_id === 0 ? 1 : 2)) === n)
+    .sort((a, b) => (a.sort || 0) - (b.sort || 0) || (a.id || 0) - (b.id || 0));
+  const tops = lv(1), subs = lv(2), leaves = lv(3);
+  const apps = (D.apps || []).filter(a => a.visible !== false);
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  /** 兼容旧数据：APP 若挂在二级/一级上，自动落到其下首个三级分类 */
+  function leafOf(a) {
+    let c = byId[a.category_id];
+    if (c && (Number(c.level) || 0) === 3) return c;
+    if (c && (Number(c.level) || 0) === 2) return leaves.find(x => x.parent_id === c.id) || { id: 0, parent_id: c.id, name: '未归类', level: 3 };
+    if (c && (Number(c.level) || 0) === 1) {
+      const s = subs.find(x => x.parent_id === c.id);
+      return (s && leaves.find(x => x.parent_id === s.id)) || { id: 0, parent_id: 0, name: '未归类', level: 3 };
+    }
+    return { id: 0, parent_id: 0, name: '未归类', level: 3 };
+  }
+  function subOf(cat) { return byId[cat.parent_id] || (Number(cat.parent_id) > 100 ? subs.find(s => s.id === cat.parent_id) : null) || { id: 0, name: '未归类' }; }
+  function topOf(cat) {
+    const s = subOf(cat);
+    return byId[s && s.parent_id] || (s && s.parent_id <= 2 ? byId[s.parent_id] : null) || { id: 0, name: '未归类' };
+  }
+  function pathOf(a) {
+    const c = leafOf(a), s = subOf(c), t = topOf(c);
+    return [t.name, s.name, c.name].filter(x => x && x !== '未归类').join(' · ') || '未归类';
+  }
+  const enriched = apps.map(a => ({ ...a, _leaf: leafOf(a), _sub: subOf(leafOf(a)), _top: topOf(leafOf(a)) }));
+
+  const brandColors = {
+    '抖音': ['#161823', '#fe2c55'], '微信': ['#07c160', '#0aad4e'], '钉钉': ['#1677ff', '#3b82f6'],
+    '支付宝': ['#1677ff', '#00a2ff'], '思语': ['#7c3aed', '#a855f7']
+  };
+  const palette = ['#e6b45a', '#0ea5e9', '#a855f7', '#f97316', '#10b981', '#ec4899'];
+  const colorOf = a => brandColors[a.name] || [palette[Math.abs(Number(a.id) || 0) % palette.length], palette[(Math.abs(Number(a.id) || 0) + 2) % palette.length]];
+  const iconHtml = a => a.icon ? `<img src="${esc(a.icon)}" alt="">` : esc((a.name || '?').trim().slice(0, 1));
+  const iconStyle = a => a.icon ? '' : `background:linear-gradient(135deg,${colorOf(a)[0]},${colorOf(a)[1]})`;
+  const safeLink = url => /^https?:\/\//i.test(url || '') ? url : 'https://' + (url || 'vv.lpwfk.cn');
+
+  function toast(msg) {
+    const t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  if (site.theme) {
+    document.documentElement.style.setProperty('--primary', site.theme);
+    document.documentElement.style.setProperty('--primary-dark', site.theme);
+  }
+  document.title = (site.name || '神探系列') + ' · 专属定制应用中心';
+  $('siteName').textContent = site.name || '神探系列';
+  $('siteTagline').textContent = site.tagline || '专属定制 · 精选应用';
+  $('footerText').textContent = site.footer || ('© ' + new Date().getFullYear() + ' ' + (site.name || '神探系列'));
+  if (banner.enabled === false) $('banner').style.display = 'none';
+  else {
+    if (banner.image) $('bannerImg').src = banner.image;
+    $('bannerTitle').textContent = banner.title || site.name || '神探系列';
+    $('bannerSubtitle').textContent = banner.subtitle || site.tagline || '';
+    if (banner.link) {
+      $('banner').style.cursor = 'pointer';
+      $('banner').addEventListener('click', () => window.open(banner.link, '_blank', 'noopener'));
+    }
+  }
+
+  const iosLink = safeLink(ios.link || 'https://vv.lpwfk.cn');
+  if (ios.enabled === false) {
+    $('iosCard').style.display = 'none'; $('iosNav').style.display = 'none';
+  } else {
+    $('iosBadge').textContent = ios.badge || 'APPLE CUSTOM';
+    $('iosTitle').textContent = ios.title || 'IOS定制';
+    $('iosSubtitle').textContent = ios.subtitle || '苹果端专属定制入口 · 一对一配置与安装指导';
+    $('iosBtnText').textContent = ios.button || '立即进入';
+    $('iosBtn').href = iosLink; $('iosNav').href = iosLink;
+    $('iosNav').textContent = (ios.title || 'IOS定制') + ' ↗';
+    if (ios.image) { $('iosBg').src = ios.image; $('iosBg').hidden = false; }
+  }
+
+  $('appCount').textContent = `${tops.length} 个一级 · ${subs.length} 个系列 · ${apps.length} 款应用`;
+  let activeTop = 0, activeSub = 0, keyword = '';
+
+  function renderTabs() {
+    const items = [{ id: 0, name: '全部应用', count: enriched.length },
+      ...tops.map(t => ({ ...t, count: enriched.filter(a => a._top.id === t.id).length }))];
+    $('tabs').innerHTML = items.map(c =>
+      `<button class="tab ${activeTop === c.id ? 'active' : ''}" data-top="${c.id}">${esc(c.name)}<small>${c.count}</small></button>`
+    ).join('');
+    $('tabs').querySelectorAll('.tab').forEach(btn => btn.addEventListener('click', () => {
+      activeTop = Number(btn.dataset.top); activeSub = 0; renderTabs(); renderSubTabs(); renderSections();
+    }));
+  }
+
+  function renderSubTabs() {
+    const scope = activeTop ? subs.filter(s => s.parent_id === activeTop) : subs;
+    const box = $('subTabs');
+    if (!scope.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
+    box.style.display = 'flex';
+    const items = [{ id: 0, name: '全部系列', count: enriched.filter(a => !activeTop || a._top.id === activeTop).length },
+      ...scope.map(s => ({ ...s, count: enriched.filter(a => a._sub.id === s.id).length }))];
+    box.innerHTML = `<span class="subtabs-label">二级分类</span>` + items.map(s =>
+      `<button class="subtab ${activeSub === s.id ? 'active' : ''}" data-sub="${s.id}">${esc(s.name)}<small>${s.count}</small></button>`
+    ).join('');
+    box.querySelectorAll('.subtab').forEach(btn => btn.addEventListener('click', () => {
+      activeSub = Number(btn.dataset.sub); renderSubTabs(); renderSections();
+    }));
+  }
+
+  function downloadCount(a) {
+    const key = 'shentan_dl_' + a.id;
+    return (Number(a.downloads) || 0) + (Number(localStorage.getItem(key)) || 0);
+  }
+  function cardHtml(a) {
+    return `<article class="card">
+      <div class="card-head">
+        <div class="icon" style="${iconStyle(a)}">${iconHtml(a)}</div>
+        <div>
+          <div class="card-name">${esc(a.name)}${a.recommended ? '<span class="badge rec">推荐</span>' : ''}</div>
+          <div class="card-meta"><span class="badge cat">${esc(a._leaf.name)}</span>${a.version ? '<span>' + esc(a.version) + '</span>' : ''}${a.size ? '<span>' + esc(a.size) + '</span>' : ''}</div>
+        </div>
+      </div>
+      <p class="card-summary">${esc(a.summary || '暂无简介')}</p>
+      <div class="card-foot">
+        <button class="btn btn-ghost" data-detail="${a.id}">查看详情</button>
+        <button class="btn btn-primary btn-block" data-dl="${a.id}">下载</button>
+      </div>
+    </article>`;
+  }
+
+  function renderSections() {
+    const kw = keyword.trim().toLowerCase();
+    const list = enriched.filter(a =>
+      (!activeTop || a._top.id === activeTop) &&
+      (!activeSub || a._sub.id === activeSub) &&
+      (!kw || (a.name + ' ' + (a.summary || '') + ' ' + pathOf(a)).toLowerCase().includes(kw))
+    ).sort((a, b) => (b.recommended ? 1 : 0) - (a.recommended ? 1 : 0) || (a.id || 0) - (b.id || 0));
+
+    const host = $('sections');
+    if (!list.length) {
+      host.innerHTML = '<div class="empty"><strong>暂无匹配应用</strong>换个关键词或分类试试，或联系管理员添加应用。</div>';
+      return;
+    }
+    // 按三级分类分组；无三级归属的并入"未归类"组
+    const groups = {};
+    list.forEach(a => {
+      const key = a._leaf.id || ('uncat_' + a._sub.id);
+      if (!groups[key]) groups[key] = { leaf: a._leaf, sub: a._sub, top: a._top, items: [] };
+      groups[key].items.push(a);
+    });
+    const groupList = Object.values(groups).sort((x, y) =>
+      (x.top.sort || 0) - (y.top.sort || 0) || (x.sub.sort || 0) - (y.sub.sort || 0) || (x.leaf.sort || 0) - (y.leaf.sort || 0)
+    );
+    host.innerHTML = groupList.map(g => `
+      <section class="group">
+        <div class="group-head">
+          <div class="group-crumb">${esc(g.top.name)} <i>›</i> ${esc(g.sub.name)}</div>
+          <h3 class="group-title">${esc(g.leaf.name)}<small>${g.items.length} 款应用</small></h3>
+        </div>
+        <div class="grid">${g.items.map(cardHtml).join('')}</div>
+      </section>`).join('');
+
+    host.querySelectorAll('[data-detail]').forEach(b => b.addEventListener('click', () => openDetail(Number(b.dataset.detail))));
+    host.querySelectorAll('[data-dl]').forEach(b => b.addEventListener('click', () => doDownload(Number(b.dataset.dl))));
+  }
+
+  function openDetail(id) {
+    const a = enriched.find(x => x.id === id);
+    if (!a) return;
+    $('mIcon').innerHTML = iconHtml(a);
+    $('mIcon').setAttribute('style', iconStyle(a));
+    $('mName').textContent = a.name || '';
+    $('mCat').textContent = pathOf(a) + (a.updated_at ? ' · 更新于 ' + a.updated_at : '');
+    $('mSpecs').innerHTML = [
+      a.version ? '版本 ' + a.version : '', a.size ? '大小 ' + a.size : '',
+      downloadCount(a) ? '下载 ' + downloadCount(a).toLocaleString() : ''
+    ].filter(Boolean).map(s => `<span class="spec">${esc(s)}</span>`).join('');
+    $('mDesc').textContent = a.desc || a.summary || '暂无详细说明。';
+    $('mDownload').textContent = a.download_url ? '立即下载' : '下载地址待配置';
+    $('mDownload').onclick = e => { e.preventDefault(); doDownload(a.id); };
+    $('modalMask').classList.add('show');
+  }
+  function doDownload(id) {
+    const a = enriched.find(x => x.id === id);
+    if (!a) return;
+    if (!a.download_url) { toast('该应用尚未配置下载地址，请联系管理员'); return; }
+    const key = 'shentan_dl_' + a.id;
+    localStorage.setItem(key, String((Number(localStorage.getItem(key)) || 0) + 1));
+    window.location.href = a.download_url;
+  }
+
+  $('search').addEventListener('input', e => { keyword = e.target.value; renderSections(); });
+  $('modalClose').addEventListener('click', () => $('modalMask').classList.remove('show'));
+  $('mBack').addEventListener('click', () => $('modalMask').classList.remove('show'));
+  $('modalMask').addEventListener('click', e => { if (e.target === $('modalMask')) $('modalMask').classList.remove('show'); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') $('modalMask').classList.remove('show'); });
+
+  renderTabs(); renderSubTabs(); renderSections();
+  const q = new URLSearchParams(location.search).get('id');
+  if (q) openDetail(Number(q));
+})();

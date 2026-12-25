@@ -1,0 +1,487 @@
+/* 神探系列 - 全站数据文件（三级分类：一级 → 二级 → 三级 → APP；保存即自动同步） */
+window.SULIU_DATA = {
+  "site": {
+    "name": "神探系列",
+    "tagline": "专属定制 · 精选应用",
+    "footer": "© 2026 神探出品 必是精品  · 站长 ST - SLIOS",
+    "theme": "#e6b45a"
+  },
+  "banner": {
+    "enabled": true,
+    "image": "assets/banner-shentan.svg",
+    "link": "",
+    "title": "神探出品 精益求精",
+    "subtitle": "安卓与苹果系列  · 全网专供"
+  },
+  "ios": {
+    "enabled": true,
+    "badge": "APPLE ST SLIOS",
+    "title": "IOS定制",
+    "subtitle": "IOS端精品 专属定制入口",
+    "button": "立即进入",
+    "link": "https://vv.lpwfk.cn",
+    "image": ""
+  },
+  "categories": [
+    {
+      "id": 1,
+      "parent_id": 0,
+      "level": 1,
+      "name": "安卓系列",
+      "sort": 1,
+      "visible": true
+    },
+    {
+      "id": 2,
+      "parent_id": 0,
+      "level": 1,
+      "name": "苹果系列",
+      "sort": 2,
+      "visible": true
+    },
+    {
+      "id": 101,
+      "parent_id": 1,
+      "level": 2,
+      "name": "抖音系列",
+      "sort": 1,
+      "visible": true
+    },
+    {
+      "id": 102,
+      "parent_id": 1,
+      "level": 2,
+      "name": "微信系列",
+      "sort": 2,
+      "visible": true
+    },
+    {
+      "id": 103,
+      "parent_id": 1,
+      "level": 2,
+      "name": "钉钉系列",
+      "sort": 3,
+      "visible": true
+    },
+    {
+      "id": 104,
+      "parent_id": 1,
+      "level": 2,
+      "name": "支付宝系列",
+      "sort": 4,
+      "visible": true
+    },
+    {
+      "id": 105,
+      "parent_id": 1,
+      "level": 2,
+      "name": "思语系列",
+      "sort": 5,
+      "visible": true
+    },
+    {
+      "id": 201,
+      "parent_id": 2,
+      "level": 2,
+      "name": "抖音系列",
+      "sort": 1,
+      "visible": true
+    },
+    {
+      "id": 202,
+      "parent_id": 2,
+      "level": 2,
+      "name": "微信系列",
+      "sort": 2,
+      "visible": true
+    },
+    {
+      "id": 203,
+      "parent_id": 2,
+      "level": 2,
+      "name": "钉钉系列",
+      "sort": 3,
+      "visible": true
+    },
+    {
+      "id": 204,
+      "parent_id": 2,
+      "level": 2,
+      "name": "支付宝系列",
+      "sort": 4,
+      "visible": true
+    },
+    {
+      "id": 1011,
+      "parent_id": 101,
+      "level": 3,
+      "name": "抖音标准版",
+      "sort": 1,
+      "visible": true
+    },
+    {
+      "id": 1021,
+      "parent_id": 102,
+      "level": 3,
+      "name": "微信标准版",
+      "sort": 1,
+      "visible": true
+    },
+    {
+      "id": 1031,
+      "parent_id": 103,
+      "level": 3,
+      "name": "钉钉标准版",
+      "sort": 1,
+      "visible": true
+    },
+    {
+      "id": 1041,
+      "parent_id": 104,
+      "level": 3,
+      "name": "支付宝标准版",
+      "sort": 1,
+      "visible": true
+    },
+    {
+      "id": 1051,
+      "parent_id": 105,
+      "level": 3,
+      "name": "思语标准版",
+      "sort": 1,
+      "visible": true
+    },
+    {
+      "id": 2011,
+      "parent_id": 201,
+      "level": 3,
+      "name": "抖音标准版",
+      "sort": 1,
+      "visible": true
+    },
+    {
+      "id": 2021,
+      "parent_id": 202,
+      "level": 3,
+      "name": "微信标准版",
+      "sort": 1,
+      "visible": true
+    },
+    {
+      "id": 2031,
+      "parent_id": 203,
+      "level": 3,
+      "name": "钉钉标准版",
+      "sort": 1,
+      "visible": true
+    },
+    {
+      "id": 2041,
+      "parent_id": 204,
+      "level": 3,
+      "name": "支付宝标准版",
+      "sort": 1,
+      "visible": true
+    },
+    {
+      "id": 2043,
+      "parent_id": 101,
+      "level": 3,
+      "name": "安卓抖音秒",
+      "sort": 3,
+      "visible": true
+    },
+    {
+      "id": 2044,
+      "parent_id": 101,
+      "level": 3,
+      "name": "安卓抖音透",
+      "sort": 4,
+      "visible": true
+    },
+    {
+      "id": 2045,
+      "parent_id": 102,
+      "level": 3,
+      "name": "安卓微信秒",
+      "sort": 2,
+      "visible": true
+    },
+    {
+      "id": 2046,
+      "parent_id": 1,
+      "level": 2,
+      "name": "QQ 系列",
+      "sort": 25,
+      "visible": true
+    },
+    {
+      "id": 2047,
+      "parent_id": 2046,
+      "level": 3,
+      "name": "安卓QQ秒",
+      "sort": 1,
+      "visible": true
+    },
+    {
+      "id": 2048,
+      "parent_id": 105,
+      "level": 3,
+      "name": "安卓思语透",
+      "sort": 2,
+      "visible": true
+    },
+    {
+      "id": 2049,
+      "parent_id": 201,
+      "level": 3,
+      "name": "猎龙者系列",
+      "sort": 2,
+      "visible": true
+    },
+    {
+      "id": 2050,
+      "parent_id": 203,
+      "level": 3,
+      "name": "猎龙者系列",
+      "sort": 2,
+      "visible": true
+    },
+    {
+      "id": 2051,
+      "parent_id": 202,
+      "level": 3,
+      "name": "猎龙者系列",
+      "sort": 2,
+      "visible": true
+    },
+    {
+      "id": 2052,
+      "parent_id": 201,
+      "level": 3,
+      "name": "征服者系列",
+      "sort": 3,
+      "visible": true
+    },
+    {
+      "id": 2053,
+      "parent_id": 201,
+      "level": 3,
+      "name": "其他系列",
+      "sort": 4,
+      "visible": true
+    }
+  ],
+  "apps": [
+    {
+      "id": 25,
+      "name": "安卓抖音透-懒洋洋",
+      "category_id": 2044,
+      "version": "41.7.0",
+      "size": "295",
+      "icon": "",
+      "download_url": "https://hydownload.pan.wo.cn/openapi/download?fid=vZL0y_odrcyJAGbRYgfrq4Ksug7wUU08O8ZXBSdiae6XmTfDQVxkBUY9ETYgQcaI53fBN7GOHMQgrITi/sgHRw2pGJPg==",
+      "updated_at": "2026-12-26",
+      "summary": "安卓抖音透",
+      "desc": "安卓抖音透",
+      "recommended": true,
+      "visible": true,
+      "downloads": 0
+    },
+    {
+      "id": 26,
+      "name": "安卓转发超越",
+      "category_id": 1021,
+      "version": "80.8.1",
+      "size": "294",
+      "icon": "",
+      "download_url": "https://pan.slios.cn/d/%E5%AE%89%E5%8D%93%E4%BA%A7%E5%93%81%E5%8C%85/%E5%AE%89%E5%8D%93%E8%B6%85%E8%B6%8A_%E8%BD%AC%E5%8F%9180.81.apk?sign=42l93Aifrza1C4tspKHN5TtZkQpwUB-RqNFUfuwohWM=:0",
+      "updated_at": "2026-12-26",
+      "summary": "安卓微商软件",
+      "desc": "安卓微商软件",
+      "recommended": true,
+      "visible": true,
+      "downloads": 0
+    },
+    {
+      "id": 27,
+      "name": "安卓抖音征服者秒",
+      "category_id": 2043,
+      "version": "41.6.0",
+      "size": "335",
+      "icon": "",
+      "download_url": "https://pan.slios.cn/d/%E5%AE%89%E5%8D%93%E4%BA%A7%E5%93%81%E5%8C%85/%E5%AE%89%E5%8D%93%E6%8A%96%E9%9F%B3%E5%BE%81%E6%9C%8D%E8%80%85%E7%A7%92.apk?sign=gSwETwMuuMtyMxLr45hsU1YcIbYw5f6fAqw8XMzrCT4=:0",
+      "updated_at": "2026-12-26",
+      "summary": "安卓抖音秒",
+      "desc": "安卓抖音秒",
+      "recommended": true,
+      "visible": true,
+      "downloads": 0
+    },
+    {
+      "id": 28,
+      "name": "安卓WX霸王龙秒",
+      "category_id": 2045,
+      "version": "8.0.79",
+      "size": "332",
+      "icon": "",
+      "download_url": "https://pan.slios.cn/d/%E5%AE%89%E5%8D%93%E4%BA%A7%E5%93%81%E5%8C%85/%E5%AE%89%E5%8D%93WX%E9%9C%B8%E7%8E%8B%E9%BE%99%E7%A7%92.apk?sign=g8j4BSmDq5aZ0SGeIhnj0J34hEq_KrCV4NZLi4LqqgM=:0",
+      "updated_at": "2026-12-26",
+      "summary": "微信秒",
+      "desc": "微信秒",
+      "recommended": true,
+      "visible": true,
+      "downloads": 0
+    },
+    {
+      "id": 29,
+      "name": "安卓QQ秒",
+      "category_id": 2047,
+      "version": "1.0.0",
+      "size": "335",
+      "icon": "",
+      "download_url": "https://pan.slios.cn/d/%E5%AE%89%E5%8D%93%E4%BA%A7%E5%93%81%E5%8C%85/%E5%AE%89%E5%8D%93QQ%E7%A7%92_.apk?sign=KCULNMI6cWxCKH3o4UvFQyh2qPLFs0Muza6TdQfK7d8=:0",
+      "updated_at": "2026-12-26",
+      "summary": "安卓QQ秒",
+      "desc": "安卓QQ秒",
+      "recommended": true,
+      "visible": true,
+      "downloads": 0
+    },
+    {
+      "id": 30,
+      "name": "安卓思语透",
+      "category_id": 2048,
+      "version": "1.0.0",
+      "size": "216",
+      "icon": "",
+      "download_url": "https://hydownload.pan.wo.cn/openapi/download?fid=rLhcH_eMOR2X2ac/1etzOKNCRgtWeEM5KaoJ7JhODBe%2BijwwFfV/YD9WWLHmapl%2BUTwGhyxAKUUzlTm3q3WtY5R%2BD/Dw==",
+      "updated_at": "2026-12-26",
+      "summary": "",
+      "desc": "",
+      "recommended": true,
+      "visible": true,
+      "downloads": 0
+    },
+    {
+      "id": 31,
+      "name": "抖音透",
+      "category_id": 2049,
+      "version": "41.7.0",
+      "size": "650",
+      "icon": "",
+      "download_url": "https://vv.lpwfk.cn/",
+      "updated_at": "2026-12-26",
+      "summary": "",
+      "desc": "",
+      "recommended": true,
+      "visible": true,
+      "downloads": 0
+    },
+    {
+      "id": 32,
+      "name": "抖音秒",
+      "category_id": 2049,
+      "version": "41.7.0",
+      "size": "650",
+      "icon": "",
+      "download_url": "https://vv.lpwfk.cn/",
+      "updated_at": "2026-12-26",
+      "summary": "",
+      "desc": "",
+      "recommended": true,
+      "visible": true,
+      "downloads": 0
+    },
+    {
+      "id": 33,
+      "name": "钉钉透",
+      "category_id": 2050,
+      "version": "41.7.0",
+      "size": "650",
+      "icon": "",
+      "download_url": "https://vv.lpwfk.cn/",
+      "updated_at": "2026-12-26",
+      "summary": "",
+      "desc": "",
+      "recommended": true,
+      "visible": true,
+      "downloads": 0
+    },
+    {
+      "id": 34,
+      "name": "钉钉秒",
+      "category_id": 2050,
+      "version": "",
+      "size": "",
+      "icon": "",
+      "download_url": "https://vv.lpwfk.cn/",
+      "updated_at": "2026-12-26",
+      "summary": "",
+      "desc": "",
+      "recommended": true,
+      "visible": true,
+      "downloads": 0
+    },
+    {
+      "id": 35,
+      "name": "微信秒",
+      "category_id": 2051,
+      "version": "8.0.79",
+      "size": "380",
+      "icon": "",
+      "download_url": "https://vv.lpwfk.cn/",
+      "updated_at": "2026-12-26",
+      "summary": "",
+      "desc": "",
+      "recommended": true,
+      "visible": true,
+      "downloads": 0
+    },
+    {
+      "id": 36,
+      "name": "抖音秒",
+      "category_id": 2052,
+      "version": "41.7.0",
+      "size": "650",
+      "icon": "",
+      "download_url": "https://vv.lpwfk.cn/",
+      "updated_at": "2026-12-26",
+      "summary": "",
+      "desc": "",
+      "recommended": true,
+      "visible": true,
+      "downloads": 0
+    },
+    {
+      "id": 37,
+      "name": "抖音透",
+      "category_id": 2052,
+      "version": "",
+      "size": "",
+      "icon": "",
+      "download_url": "https://vv.lpwfk.cn/",
+      "updated_at": "2026-12-26",
+      "summary": "",
+      "desc": "",
+      "recommended": true,
+      "visible": true,
+      "downloads": 0
+    },
+    {
+      "id": 38,
+      "name": "抖音火神透",
+      "category_id": 2053,
+      "version": "",
+      "size": "",
+      "icon": "",
+      "download_url": "https://vv.lpwfk.cn/",
+      "updated_at": "2026-12-26",
+      "summary": "",
+      "desc": "",
+      "recommended": true,
+      "visible": true,
+      "downloads": 0
+    }
+  ]
+};

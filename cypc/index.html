@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>管理后台 · 神探系列</title>
+<link rel="stylesheet" href="../assets/admin.css?v=20261226g">
+</head>
+<body>
+<div id="loginView" class="login-wrap">
+  <form class="login-card" id="loginForm">
+    <div class="login-logo">探</div>
+    <h1>神探系列 · 管理入口</h1>
+    <p class="login-sub">静态托管 · 无需数据库 · 保存即自动同步到 Git</p>
+    <label><span>管理员帐号</span><input id="user" placeholder="请输入帐号" autocomplete="username"></label>
+    <label><span>密码</span><input id="pass" type="password" placeholder="请输入密码" autocomplete="current-password"></label>
+    <div class="login-err" id="loginErr"></div>
+    <button class="btn btn-primary btn-block" type="submit">登录管理</button>
+    <a class="back-link" href="../index.html">← 返回前台</a>
+  </form>
+</div>
+
+<div id="adminView" class="app" style="display:none">
+  <aside class="side">
+    <div class="side-brand"><span class="mark">探</span><span>神探管理后台<small>STATIC · GITHUB PAGES</small></span></div>
+    <div class="side-label">内容管理</div>
+    <nav class="side-nav" id="sideNav">
+      <button data-tab="system" class="active"><span class="ico">⚙</span>系统设置</button>
+      <button data-tab="apps"><span class="ico">▣</span>APP 详情管理</button>
+      <button data-tab="cats"><span class="ico">☰</span>APP 分类管理</button>
+      <div class="side-label" style="margin-top:14px">平台</div>
+      <button data-tab="export"><span class="ico">↗</span>Git 自动同步</button>
+      <button data-tab="admin"><span class="ico">◈</span>管理员</button>
+    </nav>
+    <div class="side-foot"><a href="../index.html" target="_blank">查看前台 ↗</a><button id="logoutBtn">退出登录</button></div>
+  </aside>
+  <main class="main">
+    <header class="main-head">
+      <h2 id="pageTitle">系统设置</h2>
+      <span class="hint" id="saveHint">自动同步已启用 · 保存即提交到 GitHub Pages，约 1 分钟公网生效</span>
+    </header>
+    <section class="panel" id="panel"></section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script>document.write('<script src="../data.js?t=' + Date.now() + '"><\/script>');</script>
+<script src="../assets/admin.js?v=20261226g"></script>
+</body>
+</html>
