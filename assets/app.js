@@ -101,7 +101,8 @@
       renderTabs(); renderMore(); renderSections();
     }));
     const moreBtn = $('moreBtn');
-    if (moreBtn) moreBtn.addEventListener('click', () => {
+    if (moreBtn) moreBtn.addEventListener('click', e => {
+      e.stopPropagation();
       moreOpen = !moreOpen; renderTabs(); renderMore();
     });
   }
@@ -132,12 +133,14 @@
     }).join('');
     box.innerHTML = `<div class="more-panel-head"><span>选择更多分类</span><button type="button" id="moreReset">查看全部应用</button></div>${groups}`;
     box.hidden = false;
-    box.querySelectorAll('[data-sub]').forEach(btn => btn.addEventListener('click', () => {
+    box.querySelectorAll('[data-sub]').forEach(btn => btn.addEventListener('click', e => {
+      e.stopPropagation();
       activeTop = Number(btn.dataset.top); activeSub = Number(btn.dataset.sub); activeLeaf = Number(btn.dataset.leaf || 0);
       moreOpen = false; renderTabs(); renderMore(); renderSections();
     }));
     const reset = $('moreReset');
-    if (reset) reset.addEventListener('click', () => {
+    if (reset) reset.addEventListener('click', e => {
+      e.stopPropagation();
       activeTop = 0; activeSub = 0; activeLeaf = 0; moreOpen = false;
       renderTabs(); renderMore(); renderSections();
     });
