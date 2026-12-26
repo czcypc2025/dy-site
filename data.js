@@ -5,8 +5,7 @@ window.SULIU_DATA = {
     "tagline": "专属定制 · 精选应用",
     "footer": "© 2026 神探出品 必是精品  · 站长 ST - SLIOS",
     "themeMode": "software",
-    "theme": "#e6b45a",
-    "dl_password": "sha256$7cc177020d25d408a0b81b110b1281d003d988fbcf0f7a9bd342eda6284a60da"
+    "theme": "#e6b45a"
   },
   "banner": {
     "enabled": true,
