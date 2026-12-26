@@ -5,21 +5,22 @@ window.SULIU_DATA = {
     "tagline": "专属定制 · 精选应用",
     "footer": "© 2026 神探出品 必是精品  · 站长 ST - SLIOS",
     "themeMode": "software",
-    "theme": "#ffffff"
+    "theme": "#e6b45a",
+    "dl_password": "sha256$7cc177020d25d408a0b81b110b1281d003d988fbcf0f7a9bd342eda6284a60da"
   },
   "banner": {
     "enabled": true,
     "image": "assets/banner-shentan.svg",
     "link": "",
     "title": "神探出品 精益求精",
-    "subtitle": "神探溯流 · 逆流而上"
+    "subtitle": "安卓与苹果系列  · 全网专供"
   },
   "ios": {
     "enabled": true,
     "badge": "APPLE ST SLIOS",
-    "title": "GO定制",
+    "title": "定制",
     "subtitle": "IOS端精品 专属定制入口",
-    "button": "进入",
+    "button": "立即进入",
     "link": "https://vv.lpwfk.cn",
     "image": ""
   },
@@ -287,8 +288,7 @@ window.SULIU_DATA = {
       "desc": "安卓抖音透",
       "recommended": true,
       "visible": true,
-      "downloads": 0,
-      "dl_pass": "sha256$d5b0256866fd9b99ab31b57ab17ba0d8bc31be6d55297d1f00ca90fde3d48e45"
+      "downloads": 0
     },
     {
       "id": 26,
@@ -303,8 +303,7 @@ window.SULIU_DATA = {
       "desc": "安卓微商软件",
       "recommended": true,
       "visible": true,
-      "downloads": 0,
-      "dl_pass": "sha256$26746f008bdf8f833cc1934633eb6ec934e9ec2d8d0d1eee60c9c61b7215777d"
+      "downloads": 0
     },
     {
       "id": 27,
@@ -319,8 +318,7 @@ window.SULIU_DATA = {
       "desc": "安卓抖音秒",
       "recommended": true,
       "visible": true,
-      "downloads": 0,
-      "dl_pass": "sha256$ecde58d351b57602f890146712f808dbf8825282df890f5f72bdf88ffcafa91c"
+      "downloads": 0
     },
     {
       "id": 28,
@@ -335,8 +333,7 @@ window.SULIU_DATA = {
       "desc": "微信秒",
       "recommended": true,
       "visible": true,
-      "downloads": 0,
-      "dl_pass": "sha256$db7edcf3ef4f20765e60aa9360a93c17229b354888a0898197968f54412b47b4"
+      "downloads": 0
     },
     {
       "id": 29,
@@ -351,8 +348,7 @@ window.SULIU_DATA = {
       "desc": "安卓QQ秒",
       "recommended": true,
       "visible": true,
-      "downloads": 0,
-      "dl_pass": "sha256$c4c5c1489dd3be486e76b35e409cc1627ebc71e1f9339c82d72b096b2b3fd5eb"
+      "downloads": 0
     },
     {
       "id": 30,
@@ -367,8 +363,7 @@ window.SULIU_DATA = {
       "desc": "",
       "recommended": true,
       "visible": true,
-      "downloads": 0,
-      "dl_pass": "sha256$1798679346555a6c5a5aeb14250e5118d7b12f161babe1a286fab6c53d7a912c"
+      "downloads": 0
     },
     {
       "id": 31,
@@ -383,8 +378,7 @@ window.SULIU_DATA = {
       "desc": "",
       "recommended": true,
       "visible": true,
-      "downloads": 0,
-      "dl_pass": "sha256$c60005d41a5024493b4fada1489671f317dd08208be32dde0b94e84810fed32c"
+      "downloads": 0
     },
     {
       "id": 32,
@@ -399,8 +393,7 @@ window.SULIU_DATA = {
       "desc": "",
       "recommended": true,
       "visible": true,
-      "downloads": 0,
-      "dl_pass": "sha256$47bf4ba9260418ad7912e2b4ebaba3ffe630eaa6722888a440e3c3c72e5ba808"
+      "downloads": 0
     },
     {
       "id": 33,
@@ -415,8 +408,7 @@ window.SULIU_DATA = {
       "desc": "",
       "recommended": true,
       "visible": true,
-      "downloads": 0,
-      "dl_pass": "sha256$05757e2b5035fe1a474d1cd197324640a6906db3dffaa0713c207a5a7db8acda"
+      "downloads": 0
     },
     {
       "id": 34,
@@ -431,8 +423,7 @@ window.SULIU_DATA = {
       "desc": "",
       "recommended": true,
       "visible": true,
-      "downloads": 0,
-      "dl_pass": "sha256$5f1ac9074f5e88ca0362e31c028a86c4ad3d44fb4f83bf6dfe3af6e9765e64ef"
+      "downloads": 0
     },
     {
       "id": 35,
@@ -447,8 +438,7 @@ window.SULIU_DATA = {
       "desc": "",
       "recommended": true,
       "visible": true,
-      "downloads": 0,
-      "dl_pass": "sha256$db4b6010a7052c0fed939cb27dc8c9d3ad3dd127ddcf1fdcbdca3c6da9fd25ff"
+      "downloads": 0
     },
     {
       "id": 36,
@@ -463,8 +453,7 @@ window.SULIU_DATA = {
       "desc": "",
       "recommended": true,
       "visible": true,
-      "downloads": 0,
-      "dl_pass": "sha256$588e0695bb6ff441497777230043d81b857a10a1595ce2ed7989584d30c63d7e"
+      "downloads": 0
     },
     {
       "id": 37,
@@ -479,8 +468,7 @@ window.SULIU_DATA = {
       "desc": "",
       "recommended": true,
       "visible": true,
-      "downloads": 0,
-      "dl_pass": "sha256$d3b57b8776102c39c89cf85e5f927bcfc0563da237bdea3e2e4a5f85d5ca70fc"
+      "downloads": 0
     },
     {
       "id": 38,
@@ -495,8 +483,7 @@ window.SULIU_DATA = {
       "desc": "",
       "recommended": true,
       "visible": true,
-      "downloads": 0,
-      "dl_pass": "sha256$019825f16a83e953c916f39e55cc59b4d6978b4bd368e466e7a2b857583d32ca"
+      "downloads": 0
     },
     {
       "id": 39,
@@ -511,8 +498,7 @@ window.SULIU_DATA = {
       "desc": "",
       "recommended": true,
       "visible": true,
-      "downloads": 0,
-      "dl_pass": "sha256$b13836ae9f450e17ad4134d4e3fe78fad937e0d7b2ba10ca6fe916146e41a249"
+      "downloads": 0
     },
     {
       "id": 40,
@@ -527,8 +513,7 @@ window.SULIU_DATA = {
       "desc": "",
       "recommended": true,
       "visible": true,
-      "downloads": 0,
-      "dl_pass": "sha256$077a4506bc3b826c2e09c3a258bf240f16c750c1ba5f17c7f6e1c3fbde0afd10"
+      "downloads": 0
     }
   ]
 };
