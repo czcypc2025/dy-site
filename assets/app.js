@@ -150,11 +150,21 @@
     const key = 'shentan_dl_' + a.id;
     return (Number(a.downloads) || 0) + (Number(localStorage.getItem(key)) || 0);
   }
+  const globalPass = site.dl_password || '';
+  const passOf = a => {
+    if (a.dl_free === true) return null;          // 单独设为免密码，不受统一密码限制
+    if (a.dl_pass) return { stored: a.dl_pass, salt: a.id }; // APP 独立密码
+    if (globalPass) return { stored: globalPass, salt: 'global' }; // 全站统一密码
+    return null;
+  };
+  const unlockKey = a => 'suliu_dl_ok_' + a.id + '_' + String((passOf(a) || {}).stored || '').slice(-12);
   function rowHtml(a) {
+    const locked = !!passOf(a);
     return `<div class="app-row">
       <button class="app-row-main" data-detail="${a.id}" title="${esc(a.name)} · 查看详情">
         <span class="icon" style="${iconStyle(a)}">${iconHtml(a)}</span>
         <span class="app-row-name">${esc(a.name)}</span>
+        ${locked ? '<span class="dl-lock" title="需要下载密码">密</span>' : ''}
       </button>
       <button class="dl-btn" data-dl="${a.id}" title="下载 ${esc(a.name)}">下载</button>
     </div>`;
@@ -206,20 +216,44 @@
     $('mCat').textContent = pathOf(a) + (a.updated_at ? ' · 更新于 ' + a.updated_at : '');
     $('mSpecs').innerHTML = [
       a.version ? '版本 ' + a.version : '', a.size ? '大小 ' + a.size : '',
-      downloadCount(a) ? '下载 ' + downloadCount(a).toLocaleString() : ''
+      downloadCount(a) ? '下载 ' + downloadCount(a).toLocaleString() : '',
+      passOf(a) ? '需下载密码' : ''
     ].filter(Boolean).map(s => `<span class="spec">${esc(s)}</span>`).join('');
     $('mDesc').textContent = a.desc || a.summary || '暂无详细说明。';
-    $('mDownload').textContent = a.download_url ? '立即下载' : '下载地址待配置';
+    $('mDownload').textContent = a.download_url ? (passOf(a) ? '输入密码下载' : '立即下载') : '下载地址待配置';
     $('mDownload').onclick = e => { e.preventDefault(); doDownload(a.id); };
     $('modalMask').classList.add('show');
+  }
+  function performDownload(a) {
+    const key = 'shentan_dl_' + a.id;
+    localStorage.setItem(key, String((Number(localStorage.getItem(key)) || 0) + 1));
+    window.location.href = a.download_url;
+  }
+  let pendingPassApp = null;
+  function closePass() {
+    $('passMask').classList.remove('show');
+    pendingPassApp = null;
+  }
+  function openPassModal(a) {
+    pendingPassApp = a;
+    $('passTitle').textContent = '请输入下载密码';
+    $('passSub').textContent = a.dl_pass ? '「' + (a.name || '') + '」已设置独立下载密码' : '「' + (a.name || '') + '」受统一下载密码保护';
+    $('passInput').value = '';
+    $('passErr').textContent = '';
+    $('passMask').classList.add('show');
+    setTimeout(() => $('passInput').focus(), 40);
   }
   function doDownload(id) {
     const a = enriched.find(x => x.id === id);
     if (!a) return;
     if (!a.download_url) { toast('该应用尚未配置下载地址，请联系管理员'); return; }
-    const key = 'shentan_dl_' + a.id;
-    localStorage.setItem(key, String((Number(localStorage.getItem(key)) || 0) + 1));
-    window.location.href = a.download_url;
+    const p = passOf(a);
+    if (p) {
+      let unlocked = false;
+      try { unlocked = sessionStorage.getItem(unlockKey(a)) === '1'; } catch (e) {}
+      if (!unlocked) { openPassModal(a); return; }
+    }
+    performDownload(a);
   }
 
   $('search').addEventListener('input', e => { keyword = e.target.value; renderSections(); });
@@ -227,6 +261,25 @@
   $('mBack').addEventListener('click', () => $('modalMask').classList.remove('show'));
   $('modalMask').addEventListener('click', e => { if (e.target === $('modalMask')) $('modalMask').classList.remove('show'); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') $('modalMask').classList.remove('show'); });
+  $('passClose').addEventListener('click', closePass);
+  $('passMask').addEventListener('click', e => { if (e.target === $('passMask')) closePass(); });
+  $('passForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const a = pendingPassApp;
+    if (!a) return;
+    const p = passOf(a);
+    const val = $('passInput').value;
+    if (!p || (window.SULIU_PASS && SULIU_PASS.verify(val, p.stored, p.salt))) {
+      try { sessionStorage.setItem(unlockKey(a), '1'); } catch (err) {}
+      closePass();
+      performDownload(a);
+    } else {
+      $('passErr').textContent = '密码错误，请重新输入';
+      $('passInput').value = '';
+      $('passInput').focus();
+    }
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('passMask').classList.contains('show')) closePass(); });
 
   renderTabs(); renderMore(); renderSections();
   document.addEventListener('click', e => {

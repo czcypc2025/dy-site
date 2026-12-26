@@ -8,7 +8,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<link rel="stylesheet" href="assets/style.css?v=20261226p">
+<link rel="stylesheet" href="assets/style.css?v=20261226q">
 <script>document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');</script>
 <script>(function(){var m=window.SULIU_DATA&&window.SULIU_DATA.site&&window.SULIU_DATA.site.themeMode;var f=new URLSearchParams(location.search).get('theme');document.documentElement.dataset.theme=(f==='software'||f==='dark-gold')?f:(m==='software'?'software':'dark-gold');})();</script>
 </head>
@@ -94,6 +94,21 @@
     </div>
   </div>
 </div>
+<div class="modal-mask pass-mask" id="passMask">
+  <div class="modal pass-modal" role="dialog" aria-modal="true">
+    <button class="modal-close" id="passClose" aria-label="关闭">×</button>
+    <div class="pass-icon" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.2"/></svg>
+    </div>
+    <h2 id="passTitle">请输入下载密码</h2>
+    <p class="pass-sub" id="passSub">该应用已设置下载密码</p>
+    <form id="passForm">
+      <input type="password" id="passInput" placeholder="请输入下载密码" autocomplete="off" autofocus>
+      <div class="pass-err" id="passErr"></div>
+      <button class="btn btn-primary btn-block" type="submit">验证并下载</button>
+    </form>
+  </div>
+</div>
 <div class="browser-tip" id="browserTip" hidden>
   <div class="browser-tip-card">
     <div class="browser-tip-arrow" aria-hidden="true">↗</div>
@@ -107,6 +122,7 @@
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="assets/app.js?v=20261226p"></script>
+<script src="assets/pass.js?v=20261226q"></script>
+<script src="assets/app.js?v=20261226q"></script>
 </body>
 </html>

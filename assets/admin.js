@@ -291,6 +291,20 @@
           <button class="btn btn-primary" type="submit">保存基础设置</button>
         </form>
       </div>
+      <div class="card"><h3><span class="dot"></span>统一下载密码<span class="card-sub">对未单独设密码的 APP 生效</span></h3>
+        <form id="dlPassForm">
+          <div class="tip">当前状态：<b>${s.dl_password ? '已启用统一下载密码' : '未启用统一下载密码'}</b>。每个 APP 可在「APP 详情管理」中设为「独立密码」或「免密码」覆盖此设置。</div>
+          <label><span>统一密码（留空保持不变）</span>
+            <div class="inline">
+              <input name="dl_password_raw" id="globalDlPass" type="password" value="" placeholder="${s.dl_password ? '已设置，留空保持不变；输入可修改' : '设置后所有 APP 下载需验证密码'}" autocomplete="new-password">
+              <button type="button" class="btn btn-ghost btn-sm" id="toggleGlobalDlPass">显示</button>
+            </div>
+            <span class="hint">密码以 SHA-256 哈希写入公开 data.js，不以明文保存</span>
+          </label>
+          ${s.dl_password ? '<div class="flags" style="margin-top:10px"><label><input type="checkbox" name="clear_dl_password"> 清除统一下载密码</label></div>' : ''}
+          <div style="margin-top:14px"><button class="btn btn-primary" type="submit">保存统一下载密码</button></div>
+        </form>
+      </div>
       <div class="card"><h3><span class="dot"></span>IOS定制<span class="card-sub">首页专属入口卡片</span></h3>
         <form id="iosForm">
           <div class="flags"><label><input type="checkbox" name="enabled" ${io.enabled !== false ? 'checked' : ''}> 首页显示 IOS定制入口</label></div>
@@ -391,6 +405,22 @@
               <input type="file" id="pkgFile" accept=".apk,.ipa,.zip,.rar,.7z,.exe,.dmg,.pkg,.sig,.bin" hidden>
             </div>
           </label>
+          <label><span>下载密码设置</span>
+            <select name="dl_mode" id="appDlMode">
+              <option value="follow" ${!a.dl_pass && a.dl_free !== true ? 'selected' : ''}>跟随统一下载密码（${D.site && D.site.dl_password ? '已启用' : '未启用'}）</option>
+              <option value="custom" ${a.dl_pass ? 'selected' : ''}>本 APP 独立密码</option>
+              <option value="free" ${a.dl_free === true ? 'selected' : ''}>无需密码（不受统一密码限制）</option>
+            </select>
+          </label>
+          <div id="appDlCustom" ${a.dl_pass ? '' : 'hidden'}>
+            <label><span>本 APP 独立下载密码</span>
+              <div class="inline">
+                <input name="dl_pass_raw" id="appDlPass" type="password" value="" placeholder="${a.dl_pass ? '已设置，留空保持不变；输入可修改' : '输入本 APP 的独立下载密码'}" autocomplete="new-password">
+                <button type="button" class="btn btn-ghost btn-sm" id="toggleAppDlPass">显示</button>
+              </div>
+              <span class="hint">密码以 SHA-256 哈希写入公开 data.js，不以明文保存</span>
+            </label>
+          </div>
           <label><span>一句话简介</span><input name="summary" value="${esc(a.summary)}" placeholder="展示在卡片上"></label>
           <label><span>详细说明</span><textarea name="desc" placeholder="展示在详情页">${esc(a.desc)}</textarea></label>
           <div class="flags">
@@ -405,8 +435,11 @@
           const palette = ['#e6b45a', '#07c160', '#1677ff', '#00a2ff', '#7c3aed', '#fe2c55'];
           const thumb = x.icon ? `<img src="${esc(assetUrl(x.icon))}" alt="">` : esc((x.name || '?').slice(0, 1));
           const style = x.icon ? '' : `background:linear-gradient(135deg,${palette[Math.abs(x.id) % palette.length]},#9a6d2c)`;
+          const passBadge = x.dl_pass ? '<span class="badge warn">独立密码</span>'
+            : x.dl_free === true ? '<span class="badge off">免密码</span>'
+            : (D.site && D.site.dl_password ? '<span class="badge warn">统一密码</span>' : '');
           return `<div class="row"><div class="row-left"><div class="thumb" style="${style}">${thumb}</div><div>
-            <div class="row-title">${esc(x.name)} ${x.recommended ? '<span class="badge">推荐</span>' : ''} <span class="badge ${x.visible === false ? 'off' : 'ok'}">${x.visible === false ? '已下架' : '上架中'}</span></div>
+            <div class="row-title">${esc(x.name)} ${x.recommended ? '<span class="badge">推荐</span>' : ''} <span class="badge ${x.visible === false ? 'off' : 'ok'}">${x.visible === false ? '已下架' : '上架中'}</span> ${passBadge}</div>
             <div class="row-meta">${esc(pathOfApp(x))} · ${esc(x.version || '')} · ${esc(x.size || '')} · 下载 ${Number(x.downloads) || 0} · ${esc(x.updated_at || '')}</div>
           </div></div><div class="row-actions"><button class="btn btn-ghost btn-sm" data-edit="${x.id}">编辑</button><button class="btn btn-ghost btn-sm" data-toggle="${x.id}">${x.visible === false ? '上架' : '下架'}</button><button class="btn btn-danger btn-sm" data-del="${x.id}">删除</button></div></div>`;
         }).join('') : '<p class="hint">还没有应用，可在上方添加。</p>'}
@@ -510,6 +543,20 @@
       q('#siteForm').querySelectorAll('input[name="themeMode"]').forEach(r => r.addEventListener('change', () => {
         q('#siteForm').querySelectorAll('.theme-opt').forEach(o => o.classList.toggle('active', o.querySelector('input').checked));
       }));
+      q('#dlPassForm').addEventListener('submit', e => {
+        e.preventDefault(); const f = new FormData(e.target);
+        D.site = D.site || {};
+        const raw = (f.get('dl_password_raw') || '').trim();
+        if (f.get('clear_dl_password') === 'on') { delete D.site.dl_password; save('Clear global download password'); }
+        else if (raw) { D.site.dl_password = SULIU_PASS.hashPass(raw, 'global'); save('Update global download password'); }
+        else { toast('未输入新密码，保持原设置'); return; }
+        render();
+      });
+      q('#toggleGlobalDlPass').addEventListener('click', e => {
+        e.preventDefault(); const inp = q('#globalDlPass');
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+        e.target.textContent = inp.type === 'password' ? '显示' : '隐藏';
+      });
       q('#iosForm').addEventListener('submit', e => {
         e.preventDefault(); const f = new FormData(e.target);
         D.ios = {
@@ -562,8 +609,17 @@
         syncLeafSelect();
       });
       q('#appSub').addEventListener('change', () => fillSelect(q('#appLeaf'), kids(Number(q('#appSub').value)), 0, ''));
+      q('#appDlMode').addEventListener('change', e => { q('#appDlCustom').hidden = e.target.value !== 'custom'; });
+      q('#toggleAppDlPass').addEventListener('click', e => {
+        e.preventDefault(); const inp = q('#appDlPass');
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+        e.target.textContent = inp.type === 'password' ? '显示' : '隐藏';
+      });
       q('#appForm').addEventListener('submit', e => {
         e.preventDefault(); const f = new FormData(e.target);
+        const dlMode = f.get('dl_mode') || 'follow', dlRaw = (f.get('dl_pass_raw') || '').trim();
+        const oldApp = editAppId ? (D.apps.find(x => x.id === editAppId) || {}) : {};
+        if (dlMode === 'custom' && !dlRaw && !oldApp.dl_pass) { toast('请填写本 APP 的独立下载密码', true); return; }
         const topId = Number(f.get('top_id')), subId = Number(f.get('sub_id'));
         let leafId = Number(f.get('category_id')) || 0;
         const newLeaf = (f.get('new_leaf') || '').trim();
@@ -589,6 +645,11 @@
           summary: f.get('summary').trim(), desc: f.get('desc').trim(),
           recommended: f.get('recommended') === 'on', visible: f.get('visible') === 'on', downloads: 0
         };
+        if (dlMode === 'free') item.dl_free = true;
+        else if (dlMode === 'custom') {
+          if (dlRaw) item.dl_pass = SULIU_PASS.hashPass(dlRaw, item.id);
+          else if (oldApp.dl_pass) item.dl_pass = oldApp.dl_pass;
+        }
         if (editAppId) { const i = D.apps.findIndex(x => x.id === editAppId); item.downloads = D.apps[i].downloads || 0; D.apps[i] = item; }
         else D.apps.push(item);
         save((editAppId ? 'Update app: ' : 'Add app: ') + item.name);
