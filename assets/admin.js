@@ -1,5 +1,5 @@
 (function () {
-  const DATA_KEY = 'shentan_static_data_v3';
+  const DATA_KEY = 'shentan_static_data_v4';
   const AUTH_KEY = 'suliu_static_auth_v1';
   const SESS_KEY = 'suliu_static_login_v1';
   const SYNC_KEY = 'suliu_git_sync_v2';
