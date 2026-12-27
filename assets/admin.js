@@ -237,19 +237,23 @@
     }
   }
 
+  function switchTab(name) {
+    tab = name; editAppId = 0; editCatId = 0;
+    $('sideNav').querySelectorAll('button').forEach(x => x.classList.toggle('active', x.dataset.tab === name));
+    render();
+  }
   $('sideNav').addEventListener('click', e => {
     const b = e.target.closest('button[data-tab]'); if (!b) return;
-    tab = b.dataset.tab; editAppId = 0; editCatId = 0;
-    $('sideNav').querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
-    render();
+    switchTab(b.dataset.tab);
   });
 
   function render() {
-    const titles = { system: '系统设置', apps: 'APP 详情管理', cats: 'APP 分类管理', admin: '管理员', export: 'Git 自动同步' };
+    const titles = { system: '系统设置', add: '添加应用', list: '应用列表', cats: 'APP 分类管理', admin: '管理员', export: 'Git 自动同步' };
     $('pageTitle').textContent = titles[tab] || '';
     const p = $('panel');
     if (tab === 'system') p.innerHTML = viewSystem();
-    else if (tab === 'apps') p.innerHTML = viewApps();
+    else if (tab === 'add') p.innerHTML = viewApps();
+    else if (tab === 'list') p.innerHTML = viewAppList();
     else if (tab === 'cats') p.innerHTML = viewCats();
     else if (tab === 'admin') p.innerHTML = viewAdmin();
     else p.innerHTML = viewExport();
@@ -460,8 +464,18 @@
               </label>
             </div>
           </div>
-          <div class="inline"><button class="btn btn-primary" type="submit">${editAppId ? '保存修改' : '添加应用'}</button>${editAppId ? '<button class="btn" type="button" id="cancelEdit">取消编辑</button>' : ''}</div>
+          <div class="inline"><button class="btn btn-primary" type="submit">${editAppId ? '保存修改' : '添加应用'}</button><button class="btn" type="button" id="goList">查看应用列表</button>${editAppId ? '<button class="btn" type="button" id="cancelEdit">取消编辑</button>' : ''}</div>
         </form>
+      </div>`;
+  }
+
+  function viewAppList() {
+    return `
+      <div class="stat-grid">
+        <div class="stat"><b>${D.apps.length}</b><span>应用总数</span></div>
+        <div class="stat"><b>${D.apps.filter(x => x.visible !== false).length}</b><span>上架中</span></div>
+        <div class="stat"><b>${D.apps.reduce((n, x) => n + (Number(x.downloads) || 0), 0).toLocaleString()}</b><span>累计下载次数</span></div>
+        <div class="stat"><b>${D.apps.filter(x => Number(x.hot) >= 500).length}</b><span>热门应用</span></div>
       </div>
       <div class="card"><h3><span class="dot"></span>应用列表<span class="card-sub">${D.apps.length} 个应用</span></h3>
         <div class="list-toolbar">
@@ -479,6 +493,7 @@
             <option value="updated" ${appSort === 'updated' ? 'selected' : ''}>按更新日期</option>
             <option value="id" ${appSort === 'id' ? 'selected' : ''}>按 ID 顺序</option>
           </select>
+          <button class="btn btn-primary btn-sm" type="button" id="goAdd">＋ 添加应用</button>
         </div>
         <div id="appList"></div>
       </div>`;
@@ -521,7 +536,12 @@
         <div class="row-meta"><span>${esc(pathOfApp(x))}</span><span>下载 ${(Number(x.downloads) || 0).toLocaleString()}</span>${esc(x.version || '')}${esc(x.size || '')}<span>${esc(x.updated_at || '')}</span></div>
       </div></div><div class="row-actions"><button class="btn btn-ghost btn-sm" data-edit="${x.id}">编辑</button><button class="btn btn-ghost btn-sm" data-toggle="${x.id}">${x.visible === false ? '上架' : '下架'}</button><button class="btn btn-danger btn-sm" data-del="${x.id}">删除</button></div></div>`;
     }).join('');
-    box.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => { editAppId = Number(b.dataset.edit); render(); window.scrollTo(0, 0); }));
+    box.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => {
+      editAppId = Number(b.dataset.edit);
+      tab = 'add';
+      $('sideNav').querySelectorAll('button').forEach(x => x.classList.toggle('active', x.dataset.tab === 'add'));
+      render(); window.scrollTo(0, 0);
+    }));
     box.querySelectorAll('[data-toggle]').forEach(b => b.addEventListener('click', () => {
       const x = D.apps.find(a => a.id === Number(b.dataset.toggle)); x.visible = x.visible === false;
       save((x.visible ? 'Publish app: ' : 'Unpublish app: ') + x.name); render();
@@ -679,9 +699,9 @@
       });
       q('#bannerForm').querySelector('[name=title]').addEventListener('input', e => { q('#bannerLive strong').textContent = e.target.value; });
       q('#bannerForm').querySelector('[name=subtitle]').addEventListener('input', e => { q('#bannerLive span').textContent = e.target.value; });
-      q('#goExport').addEventListener('click', () => { tab = 'export'; $('sideNav').querySelectorAll('button').forEach(x => x.classList.toggle('active', x.dataset.tab === 'export')); render(); });
+      q('#goExport').addEventListener('click', () => switchTab('export'));
       q('#resetData').addEventListener('click', () => { if (confirm('确认恢复为初始三级分类示例数据？保存后将覆盖仓库。')) { D = defaults(); save('Reset demo data'); render(); } });
-    } else if (tab === 'apps') {
+    } else if (tab === 'add') {
       const syncLeafSelect = () => {
         const subId = Number(q('#appSub').value);
         const leaves = kids(subId);
@@ -705,9 +725,7 @@
         updatePreview('appIconPreview', e.target.value);
         q('#appIconPicker').querySelectorAll('[data-icon]').forEach(x => x.classList.toggle('active', x.dataset.icon === e.target.value));
       });
-      q('#appSearch').addEventListener('input', e => { appQuery = e.target.value; renderAppList(); });
-      q('#appFilter').addEventListener('change', e => { appFilter = e.target.value; renderAppList(); });
-      q('#appSort').addEventListener('change', e => { appSort = e.target.value; renderAppList(); });
+      q('#goList').addEventListener('click', () => switchTab('list'));
       q('#appDlMode').addEventListener('change', e => { q('#appDlCustom').hidden = e.target.value !== 'custom'; });
       q('#toggleAppDlPass').addEventListener('click', e => {
         e.preventDefault(); const inp = q('#appDlPass');
@@ -754,15 +772,20 @@
         if (editAppId) { const i = D.apps.findIndex(x => x.id === editAppId); D.apps[i] = item; }
         else D.apps.push(item);
         save((editAppId ? 'Update app: ' : 'Add app: ') + item.name);
-        editAppId = 0; render();
+        switchTab('list');
       });
       q('#iconFile').addEventListener('change', e => handleImageUpload(e.target.files[0], 'appIcon', 'appIconPreview', 512));
       q('#uploadIconBtn').addEventListener('click', e => { e.preventDefault(); q('#iconFile').click(); });
       q('#appIcon').addEventListener('input', e => updatePreview('appIconPreview', e.target.value));
       q('#pkgFile').addEventListener('change', e => handleFileUpload(e.target.files[0], 'appDownload'));
       q('#uploadPkgBtn').addEventListener('click', e => { e.preventDefault(); q('#pkgFile').click(); });
+      if (q('#cancelEdit')) q('#cancelEdit').addEventListener('click', () => switchTab('list'));
+    } else if (tab === 'list') {
+      q('#appSearch').addEventListener('input', e => { appQuery = e.target.value; renderAppList(); });
+      q('#appFilter').addEventListener('change', e => { appFilter = e.target.value; renderAppList(); });
+      q('#appSort').addEventListener('change', e => { appSort = e.target.value; renderAppList(); });
+      q('#goAdd').addEventListener('click', () => switchTab('add'));
       renderAppList();
-      if (q('#cancelEdit')) q('#cancelEdit').addEventListener('click', () => { editAppId = 0; render(); });
     } else if (tab === 'cats') {
       const syncParentSelect = () => {
         const lv = Number(q('#catLevel').value);
