@@ -31,13 +31,12 @@
   D.apps = D.apps || [];
   let tab = 'system', editAppId = 0, editCatId = 0;
   let appQuery = '', appFilter = 'all', appSort = 'hot';
+  // 官方 App Store 应用图标（对应品牌官方图标，点选即加载）
   const ICON_LIBRARY = [
-    ['app-25-lanyangyang.svg', '懒洋洋'], ['app-26-chaoyue.svg', '转发超越'], ['app-27-zhengfuzhe.svg', '征服者'],
-    ['app-28-bawanglong.svg', '霸王龙'], ['app-29-qq.svg', 'QQ'], ['app-30-siyu.svg', '思语'],
-    ['app-31-dytou.svg', '抖音透'], ['app-32-dymiao.svg', '抖音秒'], ['app-33-dingding.svg', '钉钉透'],
-    ['app-34-dingmiao.svg', '钉钉秒'], ['app-35-weixin.svg', '微信秒'], ['app-36-dymiao2.svg', '抖音秒2'],
-    ['app-37-dytou2.svg', '抖音透2'], ['app-38-huoshen.svg', '火神'], ['app-39-binlimiao.svg', '宾利秒'],
-    ['app-40-binliguanjia.svg', '宾利管家']
+    ['official/douyin.png', '抖音'], ['official/douyin-jingxuan.png', '抖音精选'],
+    ['official/douyin-lite.png', '抖音极速版'], ['official/qq.png', 'QQ'],
+    ['official/wechat.png', '微信'], ['official/alipay.png', '支付宝'],
+    ['official/dingtalk.png', '钉钉'], ['official/siyu.png', '思语']
   ];
 
   function toast(msg, isErr) {
