@@ -372,7 +372,7 @@ window.SULIU_DATA = {
     },
     {
       "id": 31,
-      "name": "抖音透",
+      "name": "猎龙者-抖音透",
       "category_id": 2049,
       "version": "41.7.0",
       "size": "650",
@@ -381,10 +381,10 @@ window.SULIU_DATA = {
       "updated_at": "2026-12-26",
       "summary": "",
       "desc": "",
+      "hot": 960,
       "recommended": true,
       "visible": true,
-      "downloads": 1842,
-      "hot": 960
+      "downloads": 1842
     },
     {
       "id": 32,
