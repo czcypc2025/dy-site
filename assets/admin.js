@@ -32,7 +32,7 @@
   let tab = 'system', editAppId = 0, editCatId = 0;
   let appQuery = '', appFilter = 'all', appSort = 'hot';
   // 官方 App Store 应用图标（本地托管，预留常用品牌，点选即加载）
-  const ICON_GROUPS = ['全部', '短视频', '社交', '办公', '影音', '购物', '生活出行', 'AI工具'];
+  const ICON_GROUPS = ['全部', '短视频', '社交', '办公', '影音', '购物', '生活出行', 'AI工具', '已抓取'];
   const ICON_LIBRARY = [
     ['official/douyin.png', '抖音', '短视频'], ['official/douyin-jingxuan.png', '抖音精选', '短视频'],
     ['official/douyin-lite.png', '抖音极速版', '短视频'], ['official/kuaishou.png', '快手', '短视频'],
@@ -58,7 +58,20 @@
     ['official/doubao.png', '豆包', 'AI工具'], ['official/deepseek.png', 'DeepSeek', 'AI工具'],
     ['official/quark.png', '夸克', 'AI工具']
   ];
-  let iconGroup = '全部', iconQuery = '';
+  // 合并「关键词抓取 → 保存到本站」新增的图标，随 data.js 双站同步
+  (D.custom_icons || []).forEach(item => {
+    if (Array.isArray(item) && item[0] && !ICON_LIBRARY.some(x => x[0] === item[0])) ICON_LIBRARY.push(item);
+  });
+  let iconGroup = '全部', iconQuery = '', refreshIconPicker = null;
+  function registerCustomIcon(fn, label) {
+    const entry = [fn, label || '已抓取图标', '已抓取'];
+    if (!ICON_LIBRARY.some(x => x[0] === fn)) ICON_LIBRARY.push(entry);
+    D.custom_icons = D.custom_icons || [];
+    if (!D.custom_icons.some(x => x[0] === fn)) D.custom_icons.push(entry);
+    iconGroup = '已抓取'; iconQuery = '';
+    save('新增抓取官方图标：' + entry[1]);
+    if (refreshIconPicker) refreshIconPicker();
+  }
   function iconItemsHtml(current) {
     const kw = iconQuery.trim().toLowerCase();
     const list = ICON_LIBRARY.filter(([fn, label, group]) =>
@@ -69,6 +82,27 @@
       const p = 'assets/icons/' + fn;
       return `<button type="button" class="icon-item ${current === p ? 'active' : ''}" data-icon="${p}" title="${esc(label)}"><img src="${esc(assetUrl(p))}" alt=""><small>${esc(label)}</small></button>`;
     }).join('') || '<p class="hint">没有匹配的图标，可清空搜索或切换分组</p>';
+  }
+
+  /** 自动发现仓库中已保存但不在图标库中的官方图标（含历史抓取） */
+  async function discoverSavedIcons() {
+    try {
+      const cfg = getSync();
+      const url = 'https://api.github.com/repos/czcypc2025/czcypc2025.github.io/contents/assets/icons/official?ref=main';
+      const r = await fetch(url, { headers: { Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json' } });
+      if (!r.ok) return;
+      const list = await r.json();
+      if (!Array.isArray(list)) return;
+      let added = 0;
+      list.forEach(x => {
+        if (!/^[^/]+\.(png|jpe?g|webp)$/i.test(x.name || '')) return;
+        const fn = 'official/' + x.name;
+        if (ICON_LIBRARY.some(y => y[0] === fn)) return;
+        ICON_LIBRARY.push([fn, x.name.replace(/\.(png|jpe?g|webp)$/i, ''), '已抓取']);
+        added++;
+      });
+      if (added && refreshIconPicker) refreshIconPicker();
+    } catch (e) {}
   }
 
   function toast(msg, isErr) {
@@ -248,7 +282,8 @@
           MIRROR_REPOS().forEach(m => uploadOne(file, { ...m, token: cfg.token }, localPath, content).catch(() => {}));
           $('appIcon').value = localPath;
           updatePreview('appIconPreview', localPath);
-          toast('已保存到本站：' + localPath);
+          registerCustomIcon('official/' + key + '.' + ext, x.trackName || term);
+          toast('已保存到本站并加入应用图标库：' + localPath);
         } catch (e) { toast('保存失败：' + e.message + '，可改用「使用远程地址」', true); }
       };
       box.querySelectorAll('[data-use]').forEach(b => b.addEventListener('click', () => use(Number(b.dataset.use))));
@@ -328,6 +363,7 @@
         }
       }).catch(() => {});
     }
+    discoverSavedIcons();
   }
 
   function switchTab(name) {
@@ -517,7 +553,7 @@
               <div class="hint">按关键词列出 App Store 中国区匹配应用及官方图标，点选任一结果使用远程地址或保存到本站图标库，无需填写 bundleId。</div>
               <div id="fetchResult" hidden></div>
             </div>
-            <label><span>应用图标库（${ICON_LIBRARY.length} 款官方图标，点选即加载，也可上传或填写地址）</span>
+            <label><span>应用图标库（<span id="iconLibCount">${ICON_LIBRARY.length} 款官方图标</span>，点选即加载，也可上传或填写地址）</span>
               <div class="icon-toolbar">
                 <div class="icon-groups" id="iconGroups">${ICON_GROUPS.map(g => `<button type="button" class="icon-group ${iconGroup === g ? 'active' : ''}" data-group="${g}">${g}</button>`).join('')}</div>
                 <input class="icon-search" id="iconSearch" placeholder="搜索图标名称…" value="${esc(iconQuery)}">
@@ -826,18 +862,23 @@
           q('#appIconPicker').querySelectorAll('[data-icon]').forEach(x => x.classList.toggle('active', x === b));
         }));
       };
+      refreshIconPicker = () => {
+        const groups = q('#iconGroups'), picker = q('#appIconPicker');
+        if (!groups || !picker) return;
+        groups.querySelectorAll('[data-group]').forEach(x => x.classList.toggle('active', x.dataset.group === iconGroup));
+        picker.innerHTML = iconItemsHtml(q('#appIcon').value);
+        bindIconPicker();
+        const c = q('#iconLibCount'); if (c) c.textContent = ICON_LIBRARY.length + ' 款官方图标';
+      };
       bindIconPicker();
       q('#iconGroups').querySelectorAll('[data-group]').forEach(b => b.addEventListener('click', e => {
         e.preventDefault();
         iconGroup = b.dataset.group;
-        q('#iconGroups').querySelectorAll('[data-group]').forEach(x => x.classList.toggle('active', x === b));
-        q('#appIconPicker').innerHTML = iconItemsHtml(q('#appIcon').value);
-        bindIconPicker();
+        refreshIconPicker();
       }));
       q('#iconSearch').addEventListener('input', e => {
         iconQuery = e.target.value;
-        q('#appIconPicker').innerHTML = iconItemsHtml(q('#appIcon').value);
-        bindIconPicker();
+        refreshIconPicker();
       });
       q('#appIcon').addEventListener('input', e => {
         updatePreview('appIconPreview', e.target.value);
