@@ -8,7 +8,7 @@ window.SULIU_DATA = {
     "theme": "#e6b45a"
   },
   "banner": {
-    "enabled": true,
+    "enabled": false,
     "image": "assets/banner-shentan.svg",
     "link": "",
     "title": "神探出品 精益求精",
