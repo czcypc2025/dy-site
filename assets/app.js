@@ -84,7 +84,12 @@
   }
 
   $('appCount').textContent = `${tops.length} 个一级 · ${subs.length} 个系列 · ${apps.length} 款应用`;
-  let activeTop = 0, activeSub = 0, activeLeaf = 0, moreOpen = false, keyword = '';
+  /** 前台固定直达的推荐系列：按三级分类名跨一级/二级汇总 */
+  const FEATURED_SERIES = ['征服者系列', '猎龙者系列'];
+  const featuredSeries = FEATURED_SERIES
+    .map(name => ({ name, count: enriched.filter(a => a._leaf.name === name).length }))
+    .filter(s => s.count > 0);
+  let activeTop = 0, activeSub = 0, activeLeaf = 0, activeSeries = '', moreOpen = false, keyword = '';
 
   function renderTabs() {
     const items = [{ id: 0, name: '全部应用', count: enriched.length },
@@ -92,12 +97,18 @@
     const picked = activeLeaf ? leaves.find(l => l.id === activeLeaf) : (activeSub ? subs.find(s => s.id === activeSub) : null);
     const moreLabel = picked ? esc(picked.name) : '更多';
     $('tabs').innerHTML = items.map(c =>
-      `<button class="tab ${activeTop === c.id && !activeSub && !activeLeaf ? 'active' : ''}" data-top="${c.id}">${esc(c.name)}<small>${c.count}</small></button>`
+      `<button class="tab ${!activeSeries && activeTop === c.id && !activeSub && !activeLeaf ? 'active' : ''}" data-top="${c.id}">${esc(c.name)}<small>${c.count}</small></button>`
+    ).join('') + featuredSeries.map(s =>
+      `<button class="tab tab-series ${activeSeries === s.name ? 'active' : ''}" data-series="${esc(s.name)}" type="button">${esc(s.name)}<small>${s.count}</small></button>`
     ).join('') + (subs.length || leaves.length
       ? `<button class="tab tab-more ${picked ? 'active-sub' : ''} ${moreOpen ? 'open' : ''}" id="moreBtn" type="button" aria-expanded="${moreOpen}">${moreLabel}<span class="caret">▾</span></button>`
       : '');
     $('tabs').querySelectorAll('[data-top]').forEach(btn => btn.addEventListener('click', () => {
-      activeTop = Number(btn.dataset.top); activeSub = 0; activeLeaf = 0; moreOpen = false;
+      activeTop = Number(btn.dataset.top); activeSub = 0; activeLeaf = 0; activeSeries = ''; moreOpen = false;
+      renderTabs(); renderMore(); renderSections();
+    }));
+    $('tabs').querySelectorAll('[data-series]').forEach(btn => btn.addEventListener('click', () => {
+      activeTop = 0; activeSub = 0; activeLeaf = 0; activeSeries = btn.dataset.series; moreOpen = false;
       renderTabs(); renderMore(); renderSections();
     }));
     const moreBtn = $('moreBtn');
@@ -135,13 +146,13 @@
     box.hidden = false;
     box.querySelectorAll('[data-sub]').forEach(btn => btn.addEventListener('click', e => {
       e.stopPropagation();
-      activeTop = Number(btn.dataset.top); activeSub = Number(btn.dataset.sub); activeLeaf = Number(btn.dataset.leaf || 0);
+      activeTop = Number(btn.dataset.top); activeSub = Number(btn.dataset.sub); activeLeaf = Number(btn.dataset.leaf || 0); activeSeries = '';
       moreOpen = false; renderTabs(); renderMore(); renderSections();
     }));
     const reset = $('moreReset');
     if (reset) reset.addEventListener('click', e => {
       e.stopPropagation();
-      activeTop = 0; activeSub = 0; activeLeaf = 0; moreOpen = false;
+      activeTop = 0; activeSub = 0; activeLeaf = 0; activeSeries = ''; moreOpen = false;
       renderTabs(); renderMore(); renderSections();
     });
   }
@@ -176,6 +187,7 @@
   function renderSections() {
     const kw = keyword.trim().toLowerCase();
     const list = enriched.filter(a =>
+      (!activeSeries || a._leaf.name === activeSeries) &&
       (!activeTop || a._top.id === activeTop) &&
       (!activeSub || a._sub.id === activeSub) &&
       (!activeLeaf || a._leaf.id === activeLeaf) &&

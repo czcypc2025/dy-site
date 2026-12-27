@@ -128,7 +128,7 @@ pre.code{background:#0f172a;color:#e2e8f0;border:1px solid var(--line);border-ra
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .toast.err{background:#b91c1c;color:#fff}
 
-/* App Store 精确抓取与图标库 */
+/* App Store 关键词抓取与图标库 */
 .fetch-box{border:1px dashed #bfdbfe;background:#f8fbff;border-radius:10px;padding:12px 14px;margin-bottom:14px}
 .fetch-head{font-size:12px;font-weight:700;color:#1e40af;margin-bottom:9px}
 .fetch-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -136,6 +136,7 @@ pre.code{background:#0f172a;color:#e2e8f0;border:1px solid var(--line);border-ra
 .fetch-row input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
 .fetch-box .hint{margin-top:7px}
 #fetchResult{margin-top:10px}
+.fetch-list{display:flex;flex-direction:column;gap:8px;max-height:360px;overflow:auto;padding-right:2px}
 .fetch-hit{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px;background:var(--surface);border:1px solid var(--line);border-radius:9px}
 .fetch-hit img{width:48px;height:48px;border-radius:10px;object-fit:cover;border:1px solid rgba(15,23,42,.06)}
 .fetch-meta{flex:1;min-width:150px;display:flex;flex-direction:column;gap:2px}

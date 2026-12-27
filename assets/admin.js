@@ -198,42 +198,40 @@
     el.innerHTML = src ? `<img src="${esc(assetUrl(src))}" alt="预览">` : '<span>预览</span>';
   }
 
-  /** 从 App Store 中国区按 bundleId 精确抓取官方图标（仅采纳 bundleId 完全一致的命中） */
-  let fetchedStoreIcon = null;
+  /** 从 App Store 中国区按关键词抓取官方图标（列出匹配候选，点选任一使用） */
   async function fetchAppStoreIcon() {
-    const bid = ($('fetchBundle').value || '').trim();
-    const term = ($('fetchTerm').value || '').trim() || (bid.split('.').filter(Boolean).pop() || '');
+    const term = ($('fetchTerm').value || '').trim();
     const box = $('fetchResult');
-    if (!bid) { toast('请输入 bundleId，如 com.ss.iphone.ugc.Aweme', true); return; }
-    fetchedStoreIcon = null;
+    if (!term) { toast('请输入搜索关键词，如 抖音、微信', true); return; }
     box.hidden = false;
-    box.innerHTML = '<p class="hint">正在查询 App Store 中国区…</p>';
+    box.innerHTML = '<p class="hint">正在按关键词查询 App Store 中国区…</p>';
     try {
-      const api = 'https://itunes.apple.com/search?' + new URLSearchParams({ term, country: 'cn', entity: 'software', limit: '200' });
+      const api = 'https://itunes.apple.com/search?' + new URLSearchParams({ term, country: 'cn', entity: 'software', limit: '12' });
       const r = await fetch(api);
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const j = await r.json();
-      const hit = (j.results || []).find(x => x.bundleId === bid);
-      if (!hit) {
-        const near = (j.results || []).slice(0, 8).map(x => x.bundleId).filter(Boolean);
-        box.innerHTML = `<p class="hint">未精确命中 <b>${esc(bid)}</b>。请核对 bundleId 或更换搜索关键词；候选：${near.map(esc).join('、') || '无'}</p>`;
+      const list = (j.results || []).filter(x => x.artworkUrl512 || x.artworkUrl100);
+      if (!list.length) {
+        box.innerHTML = `<p class="hint">未找到与「${esc(term)}」匹配的应用，请更换关键词重试。</p>`;
         return;
       }
-      const art = hit.artworkUrl512 || hit.artworkUrl100 || '';
-      if (!art) throw new Error('该应用未提供图标');
-      fetchedStoreIcon = { art, bid, name: hit.trackName || bid };
-      box.innerHTML = `<div class="fetch-hit">
-        <img src="${esc(art)}" alt="">
-        <div class="fetch-meta"><strong>${esc(hit.trackName || '')}</strong><small>${esc(hit.bundleId)} · ${esc(hit.sellerName || '')}</small></div>
-        <button type="button" class="btn btn-ghost btn-sm" id="useFetchedIcon">使用远程地址</button>
-        <button type="button" class="btn btn-primary btn-sm" id="saveFetchedIcon">保存到本站</button>
-      </div>`;
-      $('useFetchedIcon').addEventListener('click', () => {
+      box.innerHTML = `<div class="fetch-list">${list.map((x, i) => {
+        const art = x.artworkUrl512 || x.artworkUrl100;
+        return `<div class="fetch-hit">
+          <img src="${esc(art)}" alt="">
+          <div class="fetch-meta"><strong>${esc(x.trackName || '')}</strong><small>${esc(x.sellerName || '')} · ${esc(x.bundleId || '')}</small></div>
+          <button type="button" class="btn btn-ghost btn-sm" data-use="${i}">使用远程地址</button>
+          <button type="button" class="btn btn-primary btn-sm" data-save="${i}">保存到本站</button>
+        </div>`;
+      }).join('')}</div>`;
+      const use = i => {
+        const x = list[i], art = x.artworkUrl512 || x.artworkUrl100;
         $('appIcon').value = art;
         updatePreview('appIconPreview', art);
-        toast('已填入 App Store 官方图标地址');
-      });
-      $('saveFetchedIcon').addEventListener('click', async () => {
+        toast('已填入「' + (x.trackName || 'App Store') + '」官方图标地址');
+      };
+      const save = async i => {
+        const x = list[i], art = x.artworkUrl512 || x.artworkUrl100;
         try {
           const cfg = getSync();
           if (!cfg.token) throw new Error('未配置 Git 令牌，请改用「使用远程地址」');
@@ -242,7 +240,8 @@
           if (!ir.ok) throw new Error('下载图标失败 HTTP ' + ir.status);
           const blob = await ir.blob();
           const ext = /jpe?g/i.test(blob.type || art) ? 'jpg' : 'png';
-          const localPath = 'assets/icons/official/' + bid.replace(/[^a-zA-Z0-9._-]/g, '_') + '.' + ext;
+          const key = (x.bundleId || ('app_' + x.trackId || 'kw')).replace(/[^a-zA-Z0-9._-]/g, '_');
+          const localPath = 'assets/icons/official/' + key + '.' + ext;
           const file = new File([blob], localPath.split('/').pop(), { type: blob.type || ('image/' + ext) });
           const content = await fileToBase64(file);
           await uploadOne(file, cfg, localPath, content);
@@ -251,7 +250,9 @@
           updatePreview('appIconPreview', localPath);
           toast('已保存到本站：' + localPath);
         } catch (e) { toast('保存失败：' + e.message + '，可改用「使用远程地址」', true); }
-      });
+      };
+      box.querySelectorAll('[data-use]').forEach(b => b.addEventListener('click', () => use(Number(b.dataset.use))));
+      box.querySelectorAll('[data-save]').forEach(b => b.addEventListener('click', () => save(Number(b.dataset.save))));
     } catch (e) {
       box.innerHTML = `<p class="hint">查询失败：${esc(e.message)}</p>`;
       toast('App Store 查询失败：' + e.message, true);
@@ -340,7 +341,7 @@
   });
 
   function render() {
-    const titles = { system: '系统设置', add: '添加应用', list: '应用列表', cats: 'APP 分类管理', admin: '管理员', export: 'Git 自动同步' };
+    const titles = { system: '系统设置', add: '添加应用', list: '应用列表', cats: '分类管理', admin: '管理员', export: 'Git 自动同步' };
     $('pageTitle').textContent = titles[tab] || '';
     const p = $('panel');
     if (tab === 'system') p.innerHTML = viewSystem();
@@ -508,13 +509,12 @@
           </div>
           <div class="form-section"><span class="section-tag">03 · 图标与展示数据</span>
             <div class="fetch-box">
-              <div class="fetch-head">从 App Store 中国区按 bundleId 精确抓取官方图标</div>
+              <div class="fetch-head">从 App Store 中国区按关键词抓取官方图标</div>
               <div class="fetch-row">
-                <input id="fetchBundle" placeholder="bundleId，如 com.ss.iphone.ugc.Aweme">
-                <input id="fetchTerm" placeholder="搜索关键词（可选，如 抖音）">
-                <button type="button" class="btn btn-ghost btn-sm" id="fetchIconBtn">精确抓取</button>
+                <input id="fetchTerm" placeholder="输入关键词，如 抖音、微信、钉钉、支付宝">
+                <button type="button" class="btn btn-ghost btn-sm" id="fetchIconBtn">关键词抓取</button>
               </div>
-              <div class="hint">仅采纳 bundleId 完全一致的命中，避免同名应用误抓；抓取后可直接使用远程地址或保存到本站图标库。</div>
+              <div class="hint">按关键词列出 App Store 中国区匹配应用及官方图标，点选任一结果使用远程地址或保存到本站图标库，无需填写 bundleId。</div>
               <div id="fetchResult" hidden></div>
             </div>
             <label><span>应用图标库（${ICON_LIBRARY.length} 款官方图标，点选即加载，也可上传或填写地址）</span>
@@ -844,7 +844,7 @@
         q('#appIconPicker').querySelectorAll('[data-icon]').forEach(x => x.classList.toggle('active', x.dataset.icon === e.target.value));
       });
       q('#fetchIconBtn').addEventListener('click', e => { e.preventDefault(); fetchAppStoreIcon(); });
-      q('#fetchBundle').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); fetchAppStoreIcon(); } });
+      q('#fetchTerm').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); fetchAppStoreIcon(); } });
       q('#goList').addEventListener('click', () => switchTab('list'));
       q('#appDlMode').addEventListener('change', e => { q('#appDlCustom').hidden = e.target.value !== 'custom'; });
       q('#toggleAppDlPass').addEventListener('click', e => {
