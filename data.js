@@ -8,7 +8,7 @@ window.SULIU_DATA = {
     "theme": "#e6b45a"
   },
   "banner": {
-    "enabled": false,
+    "enabled": true,
     "image": "assets/banner-shentan.svg",
     "link": "",
     "title": "神探出品 精益求精",
@@ -271,6 +271,14 @@ window.SULIU_DATA = {
       "name": "其他系列",
       "sort": 4,
       "visible": true
+    },
+    {
+      "id": 2054,
+      "parent_id": 101,
+      "level": 3,
+      "name": "征服者系列",
+      "sort": 4,
+      "visible": true
     }
   ],
   "apps": [
@@ -308,8 +316,8 @@ window.SULIU_DATA = {
     },
     {
       "id": 27,
-      "name": "安卓抖音征服者秒",
-      "category_id": 2043,
+      "name": "安卓征服者-抖音秒",
+      "category_id": 2054,
       "version": "41.6.0",
       "size": "335",
       "icon": "assets/icons/official/douyin.png",
@@ -317,10 +325,10 @@ window.SULIU_DATA = {
       "updated_at": "2026-12-26",
       "summary": "安卓抖音秒",
       "desc": "安卓抖音秒",
+      "hot": 860,
       "recommended": true,
       "visible": true,
-      "downloads": 1208,
-      "hot": 860
+      "downloads": 1208
     },
     {
       "id": 28,
@@ -372,7 +380,7 @@ window.SULIU_DATA = {
     },
     {
       "id": 31,
-      "name": "抖音透",
+      "name": "猎龙者-抖音透",
       "category_id": 2049,
       "version": "41.7.0",
       "size": "650",
@@ -381,30 +389,30 @@ window.SULIU_DATA = {
       "updated_at": "2026-12-26",
       "summary": "",
       "desc": "",
+      "hot": 960,
       "recommended": true,
       "visible": true,
-      "downloads": 1842,
-      "hot": 960
+      "downloads": 1842
     },
     {
       "id": 32,
-      "name": "抖音秒",
+      "name": "猎龙者-抖音秒",
       "category_id": 2049,
       "version": "41.7.0",
       "size": "650",
-      "icon": "assets/icons/official/douyin.png",
+      "icon": "assets/icons/official/douyin-jingxuan.png",
       "download_url": "https://vv.lpwfk.cn/",
       "updated_at": "2026-12-26",
       "summary": "",
       "desc": "",
+      "hot": 890,
       "recommended": true,
       "visible": true,
-      "downloads": 1365,
-      "hot": 890
+      "downloads": 1365
     },
     {
       "id": 33,
-      "name": "钉钉透",
+      "name": "猎龙者-钉钉透",
       "category_id": 2050,
       "version": "41.7.0",
       "size": "650",
@@ -413,14 +421,14 @@ window.SULIU_DATA = {
       "updated_at": "2026-12-26",
       "summary": "",
       "desc": "",
+      "hot": 760,
       "recommended": true,
       "visible": true,
-      "downloads": 1088,
-      "hot": 760
+      "downloads": 1088
     },
     {
       "id": 34,
-      "name": "钉钉秒",
+      "name": "猎龙者-钉钉秒",
       "category_id": 2050,
       "version": "",
       "size": "",
@@ -429,14 +437,14 @@ window.SULIU_DATA = {
       "updated_at": "2026-12-26",
       "summary": "",
       "desc": "",
+      "hot": 690,
       "recommended": true,
       "visible": true,
-      "downloads": 947,
-      "hot": 690
+      "downloads": 947
     },
     {
       "id": 35,
-      "name": "微信秒",
+      "name": "猎龙者-微信秒",
       "category_id": 2051,
       "version": "8.0.79",
       "size": "380",
@@ -445,14 +453,14 @@ window.SULIU_DATA = {
       "updated_at": "2026-12-26",
       "summary": "",
       "desc": "",
+      "hot": 820,
       "recommended": true,
       "visible": true,
-      "downloads": 1210,
-      "hot": 820
+      "downloads": 1210
     },
     {
       "id": 36,
-      "name": "抖音秒",
+      "name": "征服者-抖音秒",
       "category_id": 2052,
       "version": "41.7.0",
       "size": "650",
@@ -461,14 +469,14 @@ window.SULIU_DATA = {
       "updated_at": "2026-12-26",
       "summary": "",
       "desc": "",
+      "hot": 610,
       "recommended": true,
       "visible": true,
-      "downloads": 786,
-      "hot": 610
+      "downloads": 786
     },
     {
       "id": 37,
-      "name": "抖音透",
+      "name": "征服者-抖音透",
       "category_id": 2052,
       "version": "",
       "size": "",
@@ -477,10 +485,10 @@ window.SULIU_DATA = {
       "updated_at": "2026-12-26",
       "summary": "",
       "desc": "",
+      "hot": 740,
       "recommended": true,
       "visible": true,
-      "downloads": 1024,
-      "hot": 740
+      "downloads": 1024
     },
     {
       "id": 38,
@@ -504,15 +512,15 @@ window.SULIU_DATA = {
       "category_id": 2053,
       "version": "",
       "size": "",
-      "icon": "assets/icons/official/douyin.png",
+      "icon": "assets/icons/official/douyin-jingxuan.png",
       "download_url": "https://vv.lpwfk.cn/",
       "updated_at": "2026-12-26",
       "summary": "",
       "desc": "",
+      "hot": 580,
       "recommended": true,
       "visible": true,
-      "downloads": 702,
-      "hot": 580
+      "downloads": 702
     },
     {
       "id": 40,
@@ -520,15 +528,15 @@ window.SULIU_DATA = {
       "category_id": 2053,
       "version": "",
       "size": "",
-      "icon": "assets/icons/official/douyin.png",
+      "icon": "assets/icons/official/douyin-jingxuan.png",
       "download_url": "https://vv.lpwfk.cn/",
       "updated_at": "2026-12-26",
       "summary": "抖音流水统计机器人",
       "desc": "",
+      "hot": 470,
       "recommended": true,
       "visible": true,
-      "downloads": 568,
-      "hot": 470
+      "downloads": 568
     }
   ]
 };
