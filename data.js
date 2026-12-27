@@ -364,19 +364,19 @@ window.SULIU_DATA = {
     },
     {
       "id": 30,
-      "name": "安卓思语透",
+      "name": "安卓思语秒",
       "category_id": 2048,
       "version": "1.0.0",
       "size": "216",
       "icon": "assets/icons/official/siyu.png",
-      "download_url": "https://hydownload.pan.wo.cn/openapi/download?fid=rLhcH_eMOR2X2ac/1etzOKNCRgtWeEM5KaoJ7JhODBe%2BijwwFfV/YD9WWLHmapl%2BUTwGhyxAKUUzlTm3q3WtY5R%2BD/Dw==",
+      "download_url": "https://pan.slios.cn/d/%E5%AE%89%E5%8D%93%E4%BA%A7%E5%93%81%E5%8C%85/%E5%AE%89%E5%8D%93%E6%80%9D%E8%AF%AD%E7%A7%92.apk?sign=-qjw0bn7TgKynu0-Ef2ZS3vMeUCir-kvni-6FUwuaTo=:0",
       "updated_at": "2026-12-26",
       "summary": "",
       "desc": "",
+      "hot": 410,
       "recommended": true,
       "visible": true,
-      "downloads": 523,
-      "hot": 410
+      "downloads": 523
     },
     {
       "id": 31,
