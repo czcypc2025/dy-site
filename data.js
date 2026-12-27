@@ -271,6 +271,14 @@ window.SULIU_DATA = {
       "name": "其他系列",
       "sort": 4,
       "visible": true
+    },
+    {
+      "id": 2054,
+      "parent_id": 101,
+      "level": 3,
+      "name": "征服者系列",
+      "sort": 4,
+      "visible": true
     }
   ],
   "apps": [
@@ -308,8 +316,8 @@ window.SULIU_DATA = {
     },
     {
       "id": 27,
-      "name": "安卓抖音征服者秒",
-      "category_id": 2043,
+      "name": "安卓征服者-抖音秒",
+      "category_id": 2054,
       "version": "41.6.0",
       "size": "335",
       "icon": "assets/icons/official/douyin.png",
@@ -317,10 +325,10 @@ window.SULIU_DATA = {
       "updated_at": "2026-12-26",
       "summary": "安卓抖音秒",
       "desc": "安卓抖音秒",
+      "hot": 860,
       "recommended": true,
       "visible": true,
-      "downloads": 1208,
-      "hot": 860
+      "downloads": 1208
     },
     {
       "id": 28,
@@ -388,19 +396,19 @@ window.SULIU_DATA = {
     },
     {
       "id": 32,
-      "name": "抖音秒",
+      "name": "猎龙者-抖音秒",
       "category_id": 2049,
       "version": "41.7.0",
       "size": "650",
-      "icon": "assets/icons/official/douyin.png",
+      "icon": "assets/icons/official/douyin-jingxuan.png",
       "download_url": "https://vv.lpwfk.cn/",
       "updated_at": "2026-12-26",
       "summary": "",
       "desc": "",
+      "hot": 890,
       "recommended": true,
       "visible": true,
-      "downloads": 1365,
-      "hot": 890
+      "downloads": 1365
     },
     {
       "id": 33,
