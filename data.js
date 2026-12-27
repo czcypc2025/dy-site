@@ -540,7 +540,7 @@ window.SULIU_DATA = {
     },
     {
       "id": 41,
-      "name": "安卓抖音透-懒洋洋",
+      "name": "安卓抖音透-懒洋洋(new)",
       "category_id": 2044,
       "version": "41.7.0",
       "size": "295",
@@ -549,10 +549,10 @@ window.SULIU_DATA = {
       "updated_at": "2026-12-27",
       "summary": "抖音透-懒洋洋,更新41.7.0版本",
       "desc": "抖音透-懒洋洋,更新41.7.0版本，修复抢包问题",
-      "hot": 0,
+      "hot": 996,
       "recommended": true,
       "visible": true,
-      "downloads": 0
+      "downloads": 996
     }
   ]
 };
