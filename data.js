@@ -8,7 +8,7 @@ window.SULIU_DATA = {
     "theme": "#e6b45a"
   },
   "banner": {
-    "enabled": false,
+    "enabled": true,
     "image": "assets/banner-shentan.svg",
     "link": "",
     "title": "神探出品 精益求精",
@@ -512,15 +512,15 @@ window.SULIU_DATA = {
       "category_id": 2053,
       "version": "",
       "size": "",
-      "icon": "assets/icons/official/douyin.png",
+      "icon": "assets/icons/official/douyin-jingxuan.png",
       "download_url": "https://vv.lpwfk.cn/",
       "updated_at": "2026-12-26",
       "summary": "",
       "desc": "",
+      "hot": 580,
       "recommended": true,
       "visible": true,
-      "downloads": 702,
-      "hot": 580
+      "downloads": 702
     },
     {
       "id": 40,
@@ -528,15 +528,15 @@ window.SULIU_DATA = {
       "category_id": 2053,
       "version": "",
       "size": "",
-      "icon": "assets/icons/official/douyin.png",
+      "icon": "assets/icons/official/douyin-jingxuan.png",
       "download_url": "https://vv.lpwfk.cn/",
       "updated_at": "2026-12-26",
       "summary": "抖音流水统计机器人",
       "desc": "",
+      "hot": 470,
       "recommended": true,
       "visible": true,
-      "downloads": 568,
-      "hot": 470
+      "downloads": 568
     }
   ]
 };
