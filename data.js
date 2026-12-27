@@ -286,17 +286,17 @@ window.SULIU_DATA = {
       "id": 25,
       "name": "安卓抖音透-懒洋洋",
       "category_id": 2044,
-      "version": "41.7.0",
+      "version": "41.6.0",
       "size": "295",
       "icon": "assets/icons/official/douyin.png",
-      "download_url": "https://pan.slios.cn/d/%E5%AE%89%E5%8D%93%E4%BA%A7%E5%93%81%E5%8C%85/%E6%8A%96%E9%9F%B3%E7%B2%BE%E9%80%89%E9%80%8F_%E6%87%92%E6%B4%8B%E6%B4%8B_41.7.0%E9%98%B2%E4%BD%8E%E7%89%88%E6%9C%AC.apk?sign=84KsSna-mjdwdDOmexkPVy84_te--HSNwUq9-ebeWng=:0",
+      "download_url": "https://pan.slios.cn/d/%E5%AE%89%E5%8D%93%E4%BA%A7%E5%93%81%E5%8C%85/%E6%8A%96%E9%9F%B3%E7%B2%BE%E9%80%89%E9%80%8F_%E6%87%92%E6%B4%8B%E6%B4%8B_12-23%E4%BF%AE%E5%A4%8D%E7%89%88.apk?sign=joM_H5MTLr49OQs9LjIlFSFaB4veVr7CU-6H1joQiuQ=:0",
       "updated_at": "2026-12-26",
       "summary": "安卓抖音透",
       "desc": "安卓抖音透",
+      "hot": 980,
       "recommended": true,
       "visible": true,
-      "downloads": 1526,
-      "hot": 980
+      "downloads": 1526
     },
     {
       "id": 26,
