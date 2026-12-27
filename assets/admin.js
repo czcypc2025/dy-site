@@ -377,22 +377,22 @@
   });
 
   function render() {
-    const titles = { system: '系统设置', add: '添加应用', list: '应用列表', cats: '分类管理', admin: '管理员', export: 'Git 自动同步' };
+    const titles = { system: '系统设置', add: '添加应用', list: '应用列表', cats: '分类管理', ads: '广告管理', admin: '管理员', export: 'Git 自动同步' };
     $('pageTitle').textContent = titles[tab] || '';
     const p = $('panel');
     if (tab === 'system') p.innerHTML = viewSystem();
     else if (tab === 'add') p.innerHTML = viewApps();
     else if (tab === 'list') p.innerHTML = viewAppList();
     else if (tab === 'cats') p.innerHTML = viewCats();
+    else if (tab === 'ads') p.innerHTML = viewAds();
     else if (tab === 'admin') p.innerHTML = viewAdmin();
     else p.innerHTML = viewExport();
     bindTab();
   }
 
   function viewSystem() {
-    const s = D.site || {}, b = D.banner || {};
+    const s = D.site || {};
     const theme = s.theme || '#e6b45a';
-    const io = D.ios || {};
     const cfg = getSync();
     const totalDl = D.apps.reduce((n, x) => n + (Number(x.downloads) || 0), 0);
     const hotCount = D.apps.filter(x => Number(x.hot) >= 500).length;
@@ -450,6 +450,16 @@
           <div style="margin-top:14px"><button class="btn btn-primary" type="submit">保存统一下载密码</button></div>
         </form>
       </div>
+      <div class="card"><h3><span class="dot"></span>数据维护</h3>
+        <div class="inline"><button class="btn btn-ghost" id="goExport">前往 Git 自动同步 / 导出数据</button><button class="btn btn-danger" id="resetData">恢复初始示例数据</button></div>
+        <p class="hint" style="margin-top:10px">恢复初始数据仅影响本浏览器，保存后会自动覆盖仓库。</p>
+      </div>`;
+  }
+
+  function viewAds() {
+    const b = D.banner || {}, io = D.ios || {};
+    return `
+      <div class="tip">分别管理首页顶部广告横幅与 IOS定制入口卡片，保存后自动同步到双站前台。</div>
       <div class="card"><h3><span class="dot"></span>IOS定制<span class="card-sub">首页专属入口卡片</span></h3>
         <form id="iosForm">
           <div class="flags"><label><input type="checkbox" name="enabled" ${io.enabled !== false ? 'checked' : ''}> 首页显示 IOS定制入口</label></div>
@@ -497,10 +507,6 @@
           <div class="banner-preview" id="bannerLive"><img src="${esc(assetUrl(b.image || 'assets/banner-shentan.svg'))}" alt=""><div><strong>${esc(b.title || '神探系列')}</strong><span>${esc(b.subtitle || '')}</span></div></div>
           <div style="margin-top:16px"><button class="btn btn-primary" type="submit">保存横幅设置</button></div>
         </form>
-      </div>
-      <div class="card"><h3><span class="dot"></span>数据维护</h3>
-        <div class="inline"><button class="btn btn-ghost" id="goExport">前往 Git 自动同步 / 导出数据</button><button class="btn btn-danger" id="resetData">恢复初始示例数据</button></div>
-        <p class="hint" style="margin-top:10px">恢复初始数据仅影响本浏览器，保存后会自动覆盖仓库。</p>
       </div>`;
   }
 
@@ -801,6 +807,9 @@
         inp.type = inp.type === 'password' ? 'text' : 'password';
         e.target.textContent = inp.type === 'password' ? '显示' : '隐藏';
       });
+      q('#goExport').addEventListener('click', () => switchTab('export'));
+      q('#resetData').addEventListener('click', () => { if (confirm('确认恢复为初始三级分类示例数据？保存后将覆盖仓库。')) { D = defaults(); save('Reset demo data'); render(); } });
+    } else if (tab === 'ads') {
       q('#iosForm').addEventListener('submit', e => {
         e.preventDefault(); const f = new FormData(e.target);
         D.ios = {
@@ -838,8 +847,6 @@
       });
       q('#bannerForm').querySelector('[name=title]').addEventListener('input', e => { q('#bannerLive strong').textContent = e.target.value; });
       q('#bannerForm').querySelector('[name=subtitle]').addEventListener('input', e => { q('#bannerLive span').textContent = e.target.value; });
-      q('#goExport').addEventListener('click', () => switchTab('export'));
-      q('#resetData').addEventListener('click', () => { if (confirm('确认恢复为初始三级分类示例数据？保存后将覆盖仓库。')) { D = defaults(); save('Reset demo data'); render(); } });
     } else if (tab === 'add') {
       const syncLeafSelect = () => {
         const subId = Number(q('#appSub').value);
