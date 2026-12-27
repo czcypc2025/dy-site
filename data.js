@@ -537,6 +537,22 @@ window.SULIU_DATA = {
       "recommended": true,
       "visible": true,
       "downloads": 568
+    },
+    {
+      "id": 41,
+      "name": "安卓抖音透-懒洋洋",
+      "category_id": 2044,
+      "version": "41.7.0",
+      "size": "295",
+      "icon": "assets/icons/official/douyin.png",
+      "download_url": "https://pan.slios.cn/d/%E5%AE%89%E5%8D%93%E4%BA%A7%E5%93%81%E5%8C%85/%E6%8A%96%E9%9F%B3%E7%B2%BE%E9%80%89%E9%80%8F_%E6%87%92%E6%B4%8B%E6%B4%8B_41.7.0%E6%8A%A2%E5%8C%85%E4%BF%AE%E5%A4%8D%E7%89%88.apk?sign=7qEcw4Er65WBboesixIsJ3h3FPeIBCnJtHdFi4KMjKk=:0",
+      "updated_at": "2026-12-27",
+      "summary": "抖音透-懒洋洋,更新41.7.0版本",
+      "desc": "抖音透-懒洋洋,更新41.7.0版本，修复抢包问题",
+      "hot": 0,
+      "recommended": true,
+      "visible": true,
+      "downloads": 0
     }
   ]
 };
