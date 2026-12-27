@@ -187,24 +187,32 @@
       host.innerHTML = '<div class="empty"><strong>暂无匹配应用</strong>换个关键词或分类试试，或联系管理员添加应用。</div>';
       return;
     }
-    // 按三级分类分组；无三级归属的并入"未归类"组
+    // 按二级分类同名合并分组：安卓系列与苹果系列下同名的二级分类合并为同一组
     const groups = {};
     list.forEach(a => {
-      const key = a._leaf.id || ('uncat_' + a._sub.id);
-      if (!groups[key]) groups[key] = { leaf: a._leaf, sub: a._sub, top: a._top, items: [] };
-      groups[key].items.push(a);
+      const key = a._sub.name || ('sub_' + a._sub.id);
+      if (!groups[key]) groups[key] = { name: key, tops: [], items: [] };
+      const g = groups[key];
+      if (!g.tops.some(t => t.id === a._top.id)) g.tops.push(a._top);
+      g.items.push(a);
     });
+    const subOrder = {};
+    subs.forEach(s => { if (subOrder[s.name] == null) subOrder[s.name] = (Number(s.sort) || 0) || s.id || 0; });
     const groupList = Object.values(groups).sort((x, y) =>
-      (x.top.sort || 0) - (y.top.sort || 0) || (x.sub.sort || 0) - (y.sub.sort || 0) || (x.leaf.sort || 0) - (y.leaf.sort || 0)
+      (subOrder[x.name] || 0) - (subOrder[y.name] || 0) || x.name.localeCompare(y.name, 'zh')
     );
-    host.innerHTML = '<div class="group-grid">' + groupList.map(g => `
-      <section class="group">
+    host.innerHTML = '<div class="group-grid">' + groupList.map(g => {
+      const orderedTops = g.tops.slice().sort((x, y) => (x.sort || 0) - (y.sort || 0) || (x.id || 0) - (y.id || 0));
+      const merged = orderedTops.length > 1;
+      const scope = merged ? orderedTops.map(t => t.name.replace(/系列$/, '')).join(' · ') : orderedTops[0].name;
+      return `<section class="group">
         <div class="group-head">
-          <h3 class="group-title" title="${esc(g.top.name)} › ${esc(g.sub.name)} › ${esc(g.leaf.name)}"><span>${esc(g.leaf.name)}</span></h3>
+          <h3 class="group-title" title="${esc(g.tops.map(t => t.name).join(' / '))} › ${esc(g.name)}"><span>${esc(g.name)}</span>${merged ? `<em class="group-merge">${esc(scope)}</em>` : ''}</h3>
           <span class="group-count">${g.items.length}</span>
         </div>
         <div class="app-list">${g.items.map(rowHtml).join('')}</div>
-      </section>`).join('') + '</div>';
+      </section>`;
+    }).join('') + '</div>';
 
     host.querySelectorAll('[data-detail]').forEach(b => b.addEventListener('click', () => openDetail(Number(b.dataset.detail))));
     host.querySelectorAll('[data-dl]').forEach(b => b.addEventListener('click', () => doDownload(Number(b.dataset.dl))));

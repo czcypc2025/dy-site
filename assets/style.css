@@ -96,6 +96,7 @@ button,input,select,textarea{font:inherit}
 .group-title{font-size:13px;font-weight:750;letter-spacing:.4px;margin:0;color:#e7d2a8;display:flex;align-items:center;gap:8px;min-width:0}
 .group-title::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--primary);flex:0 0 auto}
 .group-title span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.group-merge{font-style:normal;font-size:10px;font-weight:600;color:var(--primary);background:rgba(230,180,90,.12);border:1px solid rgba(230,180,90,.28);padding:1px 6px;border-radius:999px;white-space:nowrap;flex:0 0 auto}
 .group-count{font-size:11px;color:#768295;background:rgba(255,255,255,.05);padding:1px 7px;border-radius:999px;flex:0 0 auto}
 .icon{display:grid;place-items:center;border-radius:8px;overflow:hidden;color:#fff;font-weight:800}
 .app-list{padding:4px 0}
@@ -232,6 +233,7 @@ html[data-theme="software"] .group-head{background:#f8fafc;border-bottom-color:#
 html[data-theme="software"] .group-title{color:#1e293b}
 html[data-theme="software"] .group-title::before{background:#2563eb}
 html[data-theme="software"] .group-count{color:#64748b;background:#eef2f7}
+html[data-theme="software"] .group-merge{color:#2563eb;background:#eff6ff;border-color:#bfdbfe}
 html[data-theme="software"] .app-row:hover{background:#f1f7ff}
 html[data-theme="software"] .app-row-name{color:#1e293b}
 html[data-theme="software"] .app-row:hover .app-row-name{color:#2563eb}

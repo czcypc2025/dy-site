@@ -31,13 +31,45 @@
   D.apps = D.apps || [];
   let tab = 'system', editAppId = 0, editCatId = 0;
   let appQuery = '', appFilter = 'all', appSort = 'hot';
-  // 官方 App Store 应用图标（对应品牌官方图标，点选即加载）
+  // 官方 App Store 应用图标（本地托管，预留常用品牌，点选即加载）
+  const ICON_GROUPS = ['全部', '短视频', '社交', '办公', '影音', '购物', '生活出行', 'AI工具'];
   const ICON_LIBRARY = [
-    ['official/douyin.png', '抖音'], ['official/douyin-jingxuan.png', '抖音精选'],
-    ['official/douyin-lite.png', '抖音极速版'], ['official/qq.png', 'QQ'],
-    ['official/wechat.png', '微信'], ['official/alipay.png', '支付宝'],
-    ['official/dingtalk.png', '钉钉'], ['official/siyu.png', '思语']
+    ['official/douyin.png', '抖音', '短视频'], ['official/douyin-jingxuan.png', '抖音精选', '短视频'],
+    ['official/douyin-lite.png', '抖音极速版', '短视频'], ['official/kuaishou.png', '快手', '短视频'],
+    ['official/kuaishou-lite.png', '快手极速版', '短视频'], ['official/bilibili.png', '哔哩哔哩', '短视频'],
+    ['official/xigua.png', '西瓜视频', '短视频'],
+    ['official/qq.png', 'QQ', '社交'], ['official/wechat.png', '微信', '社交'],
+    ['official/siyu.png', '思语', '社交'], ['official/weibo.png', '微博', '社交'],
+    ['official/xiaohongshu.png', '小红书', '社交'], ['official/zhihu.png', '知乎', '社交'],
+    ['official/dingtalk.png', '钉钉', '办公'], ['official/feishu.png', '飞书', '办公'],
+    ['official/wecom.png', '企业微信', '办公'], ['official/tencent-meeting.png', '腾讯会议', '办公'],
+    ['official/tencent-docs.png', '腾讯文档', '办公'], ['official/wps.png', 'WPS', '办公'],
+    ['official/weread.png', '微信读书', '办公'],
+    ['official/tencent-video.png', '腾讯视频', '影音'], ['official/qq-music.png', 'QQ音乐', '影音'],
+    ['official/youku.png', '优酷', '影音'], ['official/iqiyi.png', '爱奇艺', '影音'],
+    ['official/netease-music.png', '网易云音乐', '影音'], ['official/toutiao.png', '今日头条', '影音'],
+    ['official/alipay.png', '支付宝', '购物'], ['official/taobao.png', '淘宝', '购物'],
+    ['official/xianyu.png', '闲鱼', '购物'], ['official/jd.png', '京东', '购物'],
+    ['official/pinduoduo.png', '拼多多', '购物'], ['official/eleme.png', '淘宝闪购', '购物'],
+    ['official/meituan.png', '美团', '生活出行'], ['official/dianping.png', '大众点评', '生活出行'],
+    ['official/gaode.png', '高德地图', '生活出行'], ['official/baidu-map.png', '百度地图', '生活出行'],
+    ['official/baidu-netdisk.png', '百度网盘', '生活出行'], ['official/ctrip.png', '携程', '生活出行'],
+    ['official/rail12306.png', '铁路12306', '生活出行'],
+    ['official/doubao.png', '豆包', 'AI工具'], ['official/deepseek.png', 'DeepSeek', 'AI工具'],
+    ['official/quark.png', '夸克', 'AI工具']
   ];
+  let iconGroup = '全部', iconQuery = '';
+  function iconItemsHtml(current) {
+    const kw = iconQuery.trim().toLowerCase();
+    const list = ICON_LIBRARY.filter(([fn, label, group]) =>
+      (iconGroup === '全部' || group === iconGroup) &&
+      (!kw || label.toLowerCase().includes(kw) || fn.toLowerCase().includes(kw))
+    );
+    return list.map(([fn, label]) => {
+      const p = 'assets/icons/' + fn;
+      return `<button type="button" class="icon-item ${current === p ? 'active' : ''}" data-icon="${p}" title="${esc(label)}"><img src="${esc(assetUrl(p))}" alt=""><small>${esc(label)}</small></button>`;
+    }).join('') || '<p class="hint">没有匹配的图标，可清空搜索或切换分组</p>';
+  }
 
   function toast(msg, isErr) {
     const t = $('toast'); t.textContent = msg; t.classList.toggle('err', !!isErr); t.classList.add('show');
@@ -164,6 +196,66 @@
   function updatePreview(id, src) {
     const el = $(id); if (!el) return;
     el.innerHTML = src ? `<img src="${esc(assetUrl(src))}" alt="预览">` : '<span>预览</span>';
+  }
+
+  /** 从 App Store 中国区按 bundleId 精确抓取官方图标（仅采纳 bundleId 完全一致的命中） */
+  let fetchedStoreIcon = null;
+  async function fetchAppStoreIcon() {
+    const bid = ($('fetchBundle').value || '').trim();
+    const term = ($('fetchTerm').value || '').trim() || (bid.split('.').filter(Boolean).pop() || '');
+    const box = $('fetchResult');
+    if (!bid) { toast('请输入 bundleId，如 com.ss.iphone.ugc.Aweme', true); return; }
+    fetchedStoreIcon = null;
+    box.hidden = false;
+    box.innerHTML = '<p class="hint">正在查询 App Store 中国区…</p>';
+    try {
+      const api = 'https://itunes.apple.com/search?' + new URLSearchParams({ term, country: 'cn', entity: 'software', limit: '200' });
+      const r = await fetch(api);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json();
+      const hit = (j.results || []).find(x => x.bundleId === bid);
+      if (!hit) {
+        const near = (j.results || []).slice(0, 8).map(x => x.bundleId).filter(Boolean);
+        box.innerHTML = `<p class="hint">未精确命中 <b>${esc(bid)}</b>。请核对 bundleId 或更换搜索关键词；候选：${near.map(esc).join('、') || '无'}</p>`;
+        return;
+      }
+      const art = hit.artworkUrl512 || hit.artworkUrl100 || '';
+      if (!art) throw new Error('该应用未提供图标');
+      fetchedStoreIcon = { art, bid, name: hit.trackName || bid };
+      box.innerHTML = `<div class="fetch-hit">
+        <img src="${esc(art)}" alt="">
+        <div class="fetch-meta"><strong>${esc(hit.trackName || '')}</strong><small>${esc(hit.bundleId)} · ${esc(hit.sellerName || '')}</small></div>
+        <button type="button" class="btn btn-ghost btn-sm" id="useFetchedIcon">使用远程地址</button>
+        <button type="button" class="btn btn-primary btn-sm" id="saveFetchedIcon">保存到本站</button>
+      </div>`;
+      $('useFetchedIcon').addEventListener('click', () => {
+        $('appIcon').value = art;
+        updatePreview('appIconPreview', art);
+        toast('已填入 App Store 官方图标地址');
+      });
+      $('saveFetchedIcon').addEventListener('click', async () => {
+        try {
+          const cfg = getSync();
+          if (!cfg.token) throw new Error('未配置 Git 令牌，请改用「使用远程地址」');
+          toast('正在保存官方图标到本站…');
+          const ir = await fetch(art);
+          if (!ir.ok) throw new Error('下载图标失败 HTTP ' + ir.status);
+          const blob = await ir.blob();
+          const ext = /jpe?g/i.test(blob.type || art) ? 'jpg' : 'png';
+          const localPath = 'assets/icons/official/' + bid.replace(/[^a-zA-Z0-9._-]/g, '_') + '.' + ext;
+          const file = new File([blob], localPath.split('/').pop(), { type: blob.type || ('image/' + ext) });
+          const content = await fileToBase64(file);
+          await uploadOne(file, cfg, localPath, content);
+          MIRROR_REPOS().forEach(m => uploadOne(file, { ...m, token: cfg.token }, localPath, content).catch(() => {}));
+          $('appIcon').value = localPath;
+          updatePreview('appIconPreview', localPath);
+          toast('已保存到本站：' + localPath);
+        } catch (e) { toast('保存失败：' + e.message + '，可改用「使用远程地址」', true); }
+      });
+    } catch (e) {
+      box.innerHTML = `<p class="hint">查询失败：${esc(e.message)}</p>`;
+      toast('App Store 查询失败：' + e.message, true);
+    }
   }
 
   async function pushOne(cfg, message) {
@@ -388,10 +480,7 @@
     const initSub = anc.sub ? anc.sub.id : (kids(initTop)[0] ? kids(initTop)[0].id : 0);
     const initLeaf = anc.leaf ? anc.leaf.id : 0;
     const subOpts = kids(initTop), leafOpts = kids(initSub);
-    const iconItems = ICON_LIBRARY.map(([fn, label]) => {
-      const p = 'assets/icons/' + fn;
-      return `<button type="button" class="icon-item ${a.icon === p ? 'active' : ''}" data-icon="${p}" title="${esc(label)}"><img src="${esc(assetUrl(p))}" alt=""><small>${esc(label)}</small></button>`;
-    }).join('');
+    const iconItems = iconItemsHtml(a.icon);
     return `
       <div class="card"><h3><span class="dot"></span>${editAppId ? '编辑应用 #' + editAppId : '添加应用'}<span class="card-sub">${editAppId ? '修改后自动同步双站' : '填写信息并保存即自动发布'}</span></h3>
         <form id="appForm">
@@ -418,7 +507,21 @@
             </label>
           </div>
           <div class="form-section"><span class="section-tag">03 · 图标与展示数据</span>
-            <label><span>应用图标库（点选即加载对应图标，也可上传或填写地址）</span>
+            <div class="fetch-box">
+              <div class="fetch-head">从 App Store 中国区按 bundleId 精确抓取官方图标</div>
+              <div class="fetch-row">
+                <input id="fetchBundle" placeholder="bundleId，如 com.ss.iphone.ugc.Aweme">
+                <input id="fetchTerm" placeholder="搜索关键词（可选，如 抖音）">
+                <button type="button" class="btn btn-ghost btn-sm" id="fetchIconBtn">精确抓取</button>
+              </div>
+              <div class="hint">仅采纳 bundleId 完全一致的命中，避免同名应用误抓；抓取后可直接使用远程地址或保存到本站图标库。</div>
+              <div id="fetchResult" hidden></div>
+            </div>
+            <label><span>应用图标库（${ICON_LIBRARY.length} 款官方图标，点选即加载，也可上传或填写地址）</span>
+              <div class="icon-toolbar">
+                <div class="icon-groups" id="iconGroups">${ICON_GROUPS.map(g => `<button type="button" class="icon-group ${iconGroup === g ? 'active' : ''}" data-group="${g}">${g}</button>`).join('')}</div>
+                <input class="icon-search" id="iconSearch" placeholder="搜索图标名称…" value="${esc(iconQuery)}">
+              </div>
               <div class="icon-picker" id="appIconPicker">${iconItems}</div>
             </label>
             <label><span>自定义图标地址（上传或填写图片 URL，留空显示首字）</span>
@@ -714,17 +817,34 @@
         syncLeafSelect();
       });
       q('#appSub').addEventListener('change', () => fillSelect(q('#appLeaf'), kids(Number(q('#appSub').value)), 0, ''));
-      q('#appIconPicker').querySelectorAll('[data-icon]').forEach(b => b.addEventListener('click', e => {
+      const bindIconPicker = () => {
+        q('#appIconPicker').querySelectorAll('[data-icon]').forEach(b => b.addEventListener('click', e => {
+          e.preventDefault();
+          const p = b.dataset.icon;
+          q('#appIcon').value = p;
+          updatePreview('appIconPreview', p);
+          q('#appIconPicker').querySelectorAll('[data-icon]').forEach(x => x.classList.toggle('active', x === b));
+        }));
+      };
+      bindIconPicker();
+      q('#iconGroups').querySelectorAll('[data-group]').forEach(b => b.addEventListener('click', e => {
         e.preventDefault();
-        const p = b.dataset.icon;
-        q('#appIcon').value = p;
-        updatePreview('appIconPreview', p);
-        q('#appIconPicker').querySelectorAll('[data-icon]').forEach(x => x.classList.toggle('active', x === b));
+        iconGroup = b.dataset.group;
+        q('#iconGroups').querySelectorAll('[data-group]').forEach(x => x.classList.toggle('active', x === b));
+        q('#appIconPicker').innerHTML = iconItemsHtml(q('#appIcon').value);
+        bindIconPicker();
       }));
+      q('#iconSearch').addEventListener('input', e => {
+        iconQuery = e.target.value;
+        q('#appIconPicker').innerHTML = iconItemsHtml(q('#appIcon').value);
+        bindIconPicker();
+      });
       q('#appIcon').addEventListener('input', e => {
         updatePreview('appIconPreview', e.target.value);
         q('#appIconPicker').querySelectorAll('[data-icon]').forEach(x => x.classList.toggle('active', x.dataset.icon === e.target.value));
       });
+      q('#fetchIconBtn').addEventListener('click', e => { e.preventDefault(); fetchAppStoreIcon(); });
+      q('#fetchBundle').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); fetchAppStoreIcon(); } });
       q('#goList').addEventListener('click', () => switchTab('list'));
       q('#appDlMode').addEventListener('change', e => { q('#appDlCustom').hidden = e.target.value !== 'custom'; });
       q('#toggleAppDlPass').addEventListener('click', e => {
