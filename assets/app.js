@@ -192,7 +192,7 @@
       (!activeSub || a._sub.id === activeSub) &&
       (!activeLeaf || a._leaf.id === activeLeaf) &&
       (!kw || (a.name + ' ' + (a.summary || '') + ' ' + pathOf(a)).toLowerCase().includes(kw))
-    ).sort((a, b) => (b.recommended ? 1 : 0) - (a.recommended ? 1 : 0) || (Number(b.hot) || 0) - (Number(a.hot) || 0) || (a.id || 0) - (b.id || 0));
+    ).sort((a, b) => String(b.updated_at || '').localeCompare(String(a.updated_at || '')) || (a.id || 0) - (b.id || 0));
 
     const host = $('sections');
     if (!list.length) {
