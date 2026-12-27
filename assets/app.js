@@ -160,11 +160,14 @@
   const unlockKey = a => 'suliu_dl_ok_' + a.id + '_' + String((passOf(a) || {}).stored || '').slice(-12);
   function rowHtml(a) {
     const locked = !!passOf(a);
+    const hot = Number(a.hot) || 0;
     return `<div class="app-row">
       <button class="app-row-main" data-detail="${a.id}" title="${esc(a.name)} · 查看详情">
         <span class="icon" style="${iconStyle(a)}">${iconHtml(a)}</span>
         <span class="app-row-name">${esc(a.name)}</span>
         ${locked ? '<span class="dl-lock" title="需要下载密码">密</span>' : ''}
+        ${hot > 0 ? `<span class="app-hot" title="下载热度 ${hot}">热 ${hot}</span>` : ''}
+        <span class="app-dlcount" title="累计下载 ${downloadCount(a).toLocaleString()} 次">下载 ${downloadCount(a).toLocaleString()}</span>
       </button>
       <button class="dl-btn" data-dl="${a.id}" title="下载 ${esc(a.name)}">下载</button>
     </div>`;
@@ -177,7 +180,7 @@
       (!activeSub || a._sub.id === activeSub) &&
       (!activeLeaf || a._leaf.id === activeLeaf) &&
       (!kw || (a.name + ' ' + (a.summary || '') + ' ' + pathOf(a)).toLowerCase().includes(kw))
-    ).sort((a, b) => (b.recommended ? 1 : 0) - (a.recommended ? 1 : 0) || (a.id || 0) - (b.id || 0));
+    ).sort((a, b) => (b.recommended ? 1 : 0) - (a.recommended ? 1 : 0) || (Number(b.hot) || 0) - (Number(a.hot) || 0) || (a.id || 0) - (b.id || 0));
 
     const host = $('sections');
     if (!list.length) {
@@ -216,7 +219,8 @@
     $('mCat').textContent = pathOf(a) + (a.updated_at ? ' · 更新于 ' + a.updated_at : '');
     $('mSpecs').innerHTML = [
       a.version ? '版本 ' + a.version : '', a.size ? '大小 ' + a.size : '',
-      downloadCount(a) ? '下载 ' + downloadCount(a).toLocaleString() : '',
+      Number(a.hot) > 0 ? '热度 ' + Number(a.hot).toLocaleString() : '',
+      '下载 ' + downloadCount(a).toLocaleString(),
       passOf(a) ? '需下载密码' : ''
     ].filter(Boolean).map(s => `<span class="spec">${esc(s)}</span>`).join('');
     $('mDesc').textContent = a.desc || a.summary || '暂无详细说明。';

@@ -30,6 +30,15 @@
   D.categories = D.categories || [];
   D.apps = D.apps || [];
   let tab = 'system', editAppId = 0, editCatId = 0;
+  let appQuery = '', appFilter = 'all', appSort = 'hot';
+  const ICON_LIBRARY = [
+    ['app-25-lanyangyang.svg', '懒洋洋'], ['app-26-chaoyue.svg', '转发超越'], ['app-27-zhengfuzhe.svg', '征服者'],
+    ['app-28-bawanglong.svg', '霸王龙'], ['app-29-qq.svg', 'QQ'], ['app-30-siyu.svg', '思语'],
+    ['app-31-dytou.svg', '抖音透'], ['app-32-dymiao.svg', '抖音秒'], ['app-33-dingding.svg', '钉钉透'],
+    ['app-34-dingmiao.svg', '钉钉秒'], ['app-35-weixin.svg', '微信秒'], ['app-36-dymiao2.svg', '抖音秒2'],
+    ['app-37-dytou2.svg', '抖音透2'], ['app-38-huoshen.svg', '火神'], ['app-39-binlimiao.svg', '宾利秒'],
+    ['app-40-binliguanjia.svg', '宾利管家']
+  ];
 
   function toast(msg, isErr) {
     const t = $('toast'); t.textContent = msg; t.classList.toggle('err', !!isErr); t.classList.add('show');
@@ -253,12 +262,16 @@
     const theme = s.theme || '#e6b45a';
     const io = D.ios || {};
     const cfg = getSync();
+    const totalDl = D.apps.reduce((n, x) => n + (Number(x.downloads) || 0), 0);
+    const hotCount = D.apps.filter(x => Number(x.hot) >= 500).length;
+    const passCount = D.apps.filter(x => x.dl_pass || (x.dl_free !== true && s.dl_password)).length;
     return `
       <div class="stat-grid">
-        <div class="stat"><b>${tops().length}</b><span>一级分类</span></div>
-        <div class="stat"><b>${kids(0).flatMap(t => kids(t.id)).length}</b><span>二级系列</span></div>
-        <div class="stat"><b>${kids(0).flatMap(t => kids(t.id)).flatMap(s => kids(s.id)).length}</b><span>三级分类</span></div>
         <div class="stat"><b>${D.apps.length}</b><span>应用总数</span></div>
+        <div class="stat"><b>${D.apps.filter(x => x.visible !== false).length}</b><span>上架应用</span></div>
+        <div class="stat"><b>${totalDl.toLocaleString()}</b><span>累计下载次数</span></div>
+        <div class="stat"><b>${hotCount}</b><span>热门应用（热度≥500）</span></div>
+        <div class="stat"><b>${passCount}</b><span>密码保护应用</span></div>
         <div class="stat"><b>${cfg.auto && cfg.token ? '已开启' : '未配置'}</b><span>Git 自动同步</span></div>
       </div>
       <div class="card"><h3><span class="dot"></span>站点基础设置<span class="card-sub">前台品牌与页脚</span></h3>
@@ -372,78 +385,151 @@
     const initSub = anc.sub ? anc.sub.id : (kids(initTop)[0] ? kids(initTop)[0].id : 0);
     const initLeaf = anc.leaf ? anc.leaf.id : 0;
     const subOpts = kids(initTop), leafOpts = kids(initSub);
+    const iconItems = ICON_LIBRARY.map(([fn, label]) => {
+      const p = 'assets/icons/' + fn;
+      return `<button type="button" class="icon-item ${a.icon === p ? 'active' : ''}" data-icon="${p}" title="${esc(label)}"><img src="${esc(assetUrl(p))}" alt=""><small>${esc(label)}</small></button>`;
+    }).join('');
     return `
-      <div class="card"><h3><span class="dot"></span>${editAppId ? '编辑应用 #' + editAppId : '添加应用'}<span class="card-sub">选择三级分类，或现场新建归类</span></h3>
+      <div class="card"><h3><span class="dot"></span>${editAppId ? '编辑应用 #' + editAppId : '添加应用'}<span class="card-sub">${editAppId ? '修改后自动同步双站' : '填写信息并保存即自动发布'}</span></h3>
         <form id="appForm">
-          <div class="form-grid">
-            <label><span>应用名称 *</span><input name="name" required value="${esc(a.name)}" placeholder="如：抖音极速版"></label>
-            <label><span>一级分类</span><select name="top_id" id="appTop">${tops().map(t => `<option value="${t.id}" ${Number(initTop) === t.id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></label>
-            <label><span>二级分类（系列）</span><select name="sub_id" id="appSub">${subOpts.map(s => `<option value="${s.id}" ${Number(initSub) === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>
-            <label><span>三级分类（归类）</span><select name="category_id" id="appLeaf">${leafOpts.map(l => `<option value="${l.id}" ${Number(initLeaf) === l.id ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select></label>
-          </div>
-          <label><span>新建三级分类（选填，填写后自动创建并将本应用归入）</span>
-            <input name="new_leaf" id="appNewLeaf" placeholder="如：抖音极速版 / 定制版 / 企业版">
-          </label>
-          <div class="form-grid">
-            <label><span>版本</span><input name="version" value="${esc(a.version || '')}" placeholder="选填"></label>
-            <label><span>大小</span><input name="size" value="${esc(a.size)}" placeholder="28.6 MB"></label>
-            <label><span>更新日期</span><input name="updated_at" value="${esc(a.updated_at || today())}"></label>
-          </div>
-          <label><span>应用图标（上传或填写图片地址，留空显示首字）</span>
-            <div class="upload-row">
-              <div class="upload-preview" id="appIconPreview">${a.icon ? `<img src="${esc(assetUrl(a.icon))}" alt="图标">` : '<span>预览</span>'}</div>
-              <div style="flex:1">
-                <div class="inline"><input name="icon" id="appIcon" value="${esc(a.icon)}" placeholder="assets/uploads/... 或 https://..."><button type="button" class="btn btn-ghost btn-sm" id="uploadIconBtn">上传图标</button><input type="file" id="iconFile" accept="image/*" hidden></div>
-                <div class="hint" style="margin-top:6px">推荐正方形图片，支持 JPG / PNG / GIF / WebP / SVG，≤5MB</div>
-              </div>
+          <div class="form-section"><span class="section-tag">01 · 基础信息</span>
+            <div class="form-grid">
+              <label><span>应用名称 *</span><input name="name" required value="${esc(a.name)}" placeholder="如：抖音极速版"></label>
+              <label><span>版本</span><input name="version" value="${esc(a.version || '')}" placeholder="选填"></label>
+              <label><span>大小</span><input name="size" value="${esc(a.size)}" placeholder="28.6 MB"></label>
+              <label><span>更新日期</span><input name="updated_at" value="${esc(a.updated_at || today())}"></label>
             </div>
-          </label>
-          <label><span>下载链接（可上传安装包或填写外部下载地址）</span>
-            <div class="inline">
-              <input name="download_url" id="appDownload" value="${esc(a.download_url)}" placeholder="https://... 或 assets/uploads/app.apk">
-              <button class="btn btn-ghost btn-sm" id="uploadPkgBtn" type="button">上传安装包</button>
-              <input type="file" id="pkgFile" accept=".apk,.ipa,.zip,.rar,.7z,.exe,.dmg,.pkg,.sig,.bin" hidden>
+            <div class="form-grid">
+              <label><span>一句话简介</span><input name="summary" value="${esc(a.summary)}" placeholder="展示在应用列表中"></label>
+              <label><span>详细说明</span><input name="desc" value="${esc(a.desc)}" placeholder="展示在详情弹窗"></label>
             </div>
-          </label>
-          <label><span>下载密码设置</span>
-            <select name="dl_mode" id="appDlMode">
-              <option value="follow" ${!a.dl_pass && a.dl_free !== true ? 'selected' : ''}>跟随统一下载密码（${D.site && D.site.dl_password ? '已启用' : '未启用'}）</option>
-              <option value="custom" ${a.dl_pass ? 'selected' : ''}>本 APP 独立密码</option>
-              <option value="free" ${a.dl_free === true ? 'selected' : ''}>无需密码（不受统一密码限制）</option>
-            </select>
-          </label>
-          <div id="appDlCustom" ${a.dl_pass ? '' : 'hidden'}>
-            <label><span>本 APP 独立下载密码</span>
-              <div class="inline">
-                <input name="dl_pass_raw" id="appDlPass" type="password" value="" placeholder="${a.dl_pass ? '已设置，留空保持不变；输入可修改' : '输入本 APP 的独立下载密码'}" autocomplete="new-password">
-                <button type="button" class="btn btn-ghost btn-sm" id="toggleAppDlPass">显示</button>
-              </div>
-              <span class="hint">密码以 SHA-256 哈希写入公开 data.js，不以明文保存</span>
+          </div>
+          <div class="form-section"><span class="section-tag">02 · 分类归属</span>
+            <div class="form-grid">
+              <label><span>一级分类</span><select name="top_id" id="appTop">${tops().map(t => `<option value="${t.id}" ${Number(initTop) === t.id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></label>
+              <label><span>二级分类（系列）</span><select name="sub_id" id="appSub">${subOpts.map(s => `<option value="${s.id}" ${Number(initSub) === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>
+              <label><span>三级分类（归类）</span><select name="category_id" id="appLeaf">${leafOpts.map(l => `<option value="${l.id}" ${Number(initLeaf) === l.id ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select></label>
+            </div>
+            <label><span>新建三级分类（选填，填写后自动创建并将本应用归入）</span>
+              <input name="new_leaf" id="appNewLeaf" placeholder="如：抖音极速版 / 定制版 / 企业版">
             </label>
           </div>
-          <label><span>一句话简介</span><input name="summary" value="${esc(a.summary)}" placeholder="展示在卡片上"></label>
-          <label><span>详细说明</span><textarea name="desc" placeholder="展示在详情页">${esc(a.desc)}</textarea></label>
-          <div class="flags">
-            <label><input type="checkbox" name="recommended" ${a.recommended ? 'checked' : ''}> 推荐</label>
-            <label><input type="checkbox" name="visible" ${a.visible !== false ? 'checked' : ''}> 上架显示</label>
+          <div class="form-section"><span class="section-tag">03 · 图标与展示数据</span>
+            <label><span>应用图标库（点选即加载对应图标，也可上传或填写地址）</span>
+              <div class="icon-picker" id="appIconPicker">${iconItems}</div>
+            </label>
+            <label><span>自定义图标地址（上传或填写图片 URL，留空显示首字）</span>
+              <div class="upload-row">
+                <div class="upload-preview" id="appIconPreview">${a.icon ? `<img src="${esc(assetUrl(a.icon))}" alt="图标">` : '<span>预览</span>'}</div>
+                <div style="flex:1">
+                  <div class="inline"><input name="icon" id="appIcon" value="${esc(a.icon)}" placeholder="assets/icons/... 或 https://..."><button type="button" class="btn btn-ghost btn-sm" id="uploadIconBtn">上传图标</button><input type="file" id="iconFile" accept="image/*" hidden></div>
+                  <div class="hint" style="margin-top:6px">推荐正方形图片，支持 JPG / PNG / GIF / WebP / SVG，≤5MB</div>
+                </div>
+              </div>
+            </label>
+            <div class="form-grid">
+              <label><span>下载热度（前台显示「热 N」并影响同组排序）</span><input name="hot" id="appHot" type="number" min="0" max="999999" value="${Number(a.hot) || 0}" placeholder="如：980"></label>
+              <label><span>下载次数（前台显示「下载 N」，用户下载后自动累加）</span><input name="downloads" id="appDownloads" type="number" min="0" value="${Number(a.downloads) || 0}" placeholder="如：1526"></label>
+            </div>
+            <div class="flags">
+              <label><input type="checkbox" name="recommended" ${a.recommended ? 'checked' : ''}> 推荐应用（优先展示）</label>
+              <label><input type="checkbox" name="visible" ${a.visible !== false ? 'checked' : ''}> 上架显示</label>
+            </div>
+          </div>
+          <div class="form-section"><span class="section-tag">04 · 下载与权限</span>
+            <label><span>下载链接（可上传安装包或填写外部下载地址）</span>
+              <div class="inline">
+                <input name="download_url" id="appDownload" value="${esc(a.download_url)}" placeholder="https://... 或 assets/uploads/app.apk">
+                <button class="btn btn-ghost btn-sm" id="uploadPkgBtn" type="button">上传安装包</button>
+                <input type="file" id="pkgFile" accept=".apk,.ipa,.zip,.rar,.7z,.exe,.dmg,.pkg,.sig,.bin" hidden>
+              </div>
+            </label>
+            <label><span>下载密码设置</span>
+              <select name="dl_mode" id="appDlMode">
+                <option value="follow" ${!a.dl_pass && a.dl_free !== true ? 'selected' : ''}>跟随统一下载密码（${D.site && D.site.dl_password ? '已启用' : '未启用'}）</option>
+                <option value="custom" ${a.dl_pass ? 'selected' : ''}>本 APP 独立密码</option>
+                <option value="free" ${a.dl_free === true ? 'selected' : ''}>无需密码（不受统一密码限制）</option>
+              </select>
+            </label>
+            <div id="appDlCustom" ${a.dl_pass ? '' : 'hidden'}>
+              <label><span>本 APP 独立下载密码</span>
+                <div class="inline">
+                  <input name="dl_pass_raw" id="appDlPass" type="password" value="" placeholder="${a.dl_pass ? '已设置，留空保持不变；输入可修改' : '输入本 APP 的独立下载密码'}" autocomplete="new-password">
+                  <button type="button" class="btn btn-ghost btn-sm" id="toggleAppDlPass">显示</button>
+                </div>
+                <span class="hint">密码以 SHA-256 哈希写入公开 data.js，不以明文保存</span>
+              </label>
+            </div>
           </div>
           <div class="inline"><button class="btn btn-primary" type="submit">${editAppId ? '保存修改' : '添加应用'}</button>${editAppId ? '<button class="btn" type="button" id="cancelEdit">取消编辑</button>' : ''}</div>
         </form>
       </div>
-      <div class="card"><h3><span class="dot"></span>应用列表<span class="card-sub">${D.apps.length} 个</span></h3>
-        ${D.apps.length ? D.apps.map(x => {
-          const palette = ['#e6b45a', '#07c160', '#1677ff', '#00a2ff', '#7c3aed', '#fe2c55'];
-          const thumb = x.icon ? `<img src="${esc(assetUrl(x.icon))}" alt="">` : esc((x.name || '?').slice(0, 1));
-          const style = x.icon ? '' : `background:linear-gradient(135deg,${palette[Math.abs(x.id) % palette.length]},#9a6d2c)`;
-          const passBadge = x.dl_pass ? '<span class="badge warn">独立密码</span>'
-            : x.dl_free === true ? '<span class="badge off">免密码</span>'
-            : (D.site && D.site.dl_password ? '<span class="badge warn">统一密码</span>' : '');
-          return `<div class="row"><div class="row-left"><div class="thumb" style="${style}">${thumb}</div><div>
-            <div class="row-title">${esc(x.name)} ${x.recommended ? '<span class="badge">推荐</span>' : ''} <span class="badge ${x.visible === false ? 'off' : 'ok'}">${x.visible === false ? '已下架' : '上架中'}</span> ${passBadge}</div>
-            <div class="row-meta">${esc(pathOfApp(x))} · ${esc(x.version || '')} · ${esc(x.size || '')} · 下载 ${Number(x.downloads) || 0} · ${esc(x.updated_at || '')}</div>
-          </div></div><div class="row-actions"><button class="btn btn-ghost btn-sm" data-edit="${x.id}">编辑</button><button class="btn btn-ghost btn-sm" data-toggle="${x.id}">${x.visible === false ? '上架' : '下架'}</button><button class="btn btn-danger btn-sm" data-del="${x.id}">删除</button></div></div>`;
-        }).join('') : '<p class="hint">还没有应用，可在上方添加。</p>'}
+      <div class="card"><h3><span class="dot"></span>应用列表<span class="card-sub">${D.apps.length} 个应用</span></h3>
+        <div class="list-toolbar">
+          <input class="search" id="appSearch" placeholder="搜索应用名称 / 分类 / 简介…" value="${esc(appQuery)}">
+          <select id="appFilter">
+            <option value="all" ${appFilter === 'all' ? 'selected' : ''}>全部状态</option>
+            <option value="online" ${appFilter === 'online' ? 'selected' : ''}>仅上架中</option>
+            <option value="offline" ${appFilter === 'offline' ? 'selected' : ''}>仅已下架</option>
+            <option value="hot" ${appFilter === 'hot' ? 'selected' : ''}>热门（热度≥500）</option>
+            <option value="locked" ${appFilter === 'locked' ? 'selected' : ''}>密码保护</option>
+          </select>
+          <select id="appSort">
+            <option value="hot" ${appSort === 'hot' ? 'selected' : ''}>按热度从高到低</option>
+            <option value="downloads" ${appSort === 'downloads' ? 'selected' : ''}>按下载次数从高到低</option>
+            <option value="updated" ${appSort === 'updated' ? 'selected' : ''}>按更新日期</option>
+            <option value="id" ${appSort === 'id' ? 'selected' : ''}>按 ID 顺序</option>
+          </select>
+        </div>
+        <div id="appList"></div>
       </div>`;
+  }
+
+  function renderAppList() {
+    const box = $('appList');
+    if (!box) return;
+    const kw = (appQuery || '').trim().toLowerCase();
+    const hasPass = x => x.dl_pass || (x.dl_free !== true && D.site && D.site.dl_password);
+    const list = D.apps.filter(x => {
+      if (appFilter === 'online' && x.visible === false) return false;
+      if (appFilter === 'offline' && x.visible !== false) return false;
+      if (appFilter === 'hot' && (Number(x.hot) || 0) < 500) return false;
+      if (appFilter === 'locked' && !hasPass(x)) return false;
+      if (kw && !(x.name + ' ' + (x.summary || '') + ' ' + pathOfApp(x)).toLowerCase().includes(kw)) return false;
+      return true;
+    }).sort((a, b) => {
+      if (appSort === 'downloads') return (Number(b.downloads) || 0) - (Number(a.downloads) || 0);
+      if (appSort === 'updated') return String(b.updated_at || '').localeCompare(String(a.updated_at || ''));
+      if (appSort === 'id') return (a.id || 0) - (b.id || 0);
+      return (Number(b.hot) || 0) - (Number(a.hot) || 0) || (a.id || 0) - (b.id || 0);
+    });
+    if (!list.length) { box.innerHTML = '<p class="hint">没有符合条件的应用。</p>'; return; }
+    const palette = ['#3b82f6', '#07c160', '#1677ff', '#00a2ff', '#7c3aed', '#fe2c55'];
+    box.innerHTML = list.map(x => {
+      const thumb = x.icon ? `<img src="${esc(assetUrl(x.icon))}" alt="">` : esc((x.name || '?').slice(0, 1));
+      const style = x.icon ? '' : `background:linear-gradient(135deg,${palette[Math.abs(x.id) % palette.length]},#1d4ed8)`;
+      const passBadge = x.dl_pass ? '<span class="badge warn">独立密码</span>'
+        : x.dl_free === true ? '<span class="badge off">免密码</span>'
+        : (D.site && D.site.dl_password ? '<span class="badge warn">统一密码</span>' : '');
+      const badges = [
+        x.recommended ? '<span class="badge">推荐</span>' : '',
+        `<span class="badge ${x.visible === false ? 'off' : 'ok'}">${x.visible === false ? '已下架' : '上架中'}</span>`,
+        Number(x.hot) > 0 ? `<span class="badge hot">热度 ${Number(x.hot)}</span>` : '',
+        passBadge
+      ].filter(Boolean).join(' ');
+      return `<div class="row"><div class="row-left"><div class="thumb" style="${style}">${thumb}</div><div>
+        <div class="row-title">${esc(x.name)} ${badges}</div>
+        <div class="row-meta"><span>${esc(pathOfApp(x))}</span><span>下载 ${(Number(x.downloads) || 0).toLocaleString()}</span>${esc(x.version || '')}${esc(x.size || '')}<span>${esc(x.updated_at || '')}</span></div>
+      </div></div><div class="row-actions"><button class="btn btn-ghost btn-sm" data-edit="${x.id}">编辑</button><button class="btn btn-ghost btn-sm" data-toggle="${x.id}">${x.visible === false ? '上架' : '下架'}</button><button class="btn btn-danger btn-sm" data-del="${x.id}">删除</button></div></div>`;
+    }).join('');
+    box.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => { editAppId = Number(b.dataset.edit); render(); window.scrollTo(0, 0); }));
+    box.querySelectorAll('[data-toggle]').forEach(b => b.addEventListener('click', () => {
+      const x = D.apps.find(a => a.id === Number(b.dataset.toggle)); x.visible = x.visible === false;
+      save((x.visible ? 'Publish app: ' : 'Unpublish app: ') + x.name); render();
+    }));
+    box.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => {
+      if (confirm('确认删除该应用？')) { const x = D.apps.find(a => a.id === Number(b.dataset.del)); D.apps = D.apps.filter(a => a.id !== Number(b.dataset.del)); save('Delete app: ' + (x ? x.name : '')); render(); }
+    }));
   }
 
   function catRow(x, level) {
@@ -537,7 +623,7 @@
     if (tab === 'system') {
       q('#siteForm').addEventListener('submit', e => {
         e.preventDefault(); const f = new FormData(e.target);
-        D.site = { name: f.get('name').trim(), tagline: f.get('tagline').trim(), footer: f.get('footer').trim(), themeMode: f.get('themeMode') === 'software' ? 'software' : 'dark-gold', theme: f.get('theme') || '#e6b45a' };
+        D.site = Object.assign({}, D.site, { name: f.get('name').trim(), tagline: f.get('tagline').trim(), footer: f.get('footer').trim(), themeMode: f.get('themeMode') === 'software' ? 'software' : 'dark-gold', theme: f.get('theme') || '#e6b45a' });
         save('Update site settings'); render();
       });
       q('#siteForm').querySelectorAll('input[name="themeMode"]').forEach(r => r.addEventListener('change', () => {
@@ -609,6 +695,20 @@
         syncLeafSelect();
       });
       q('#appSub').addEventListener('change', () => fillSelect(q('#appLeaf'), kids(Number(q('#appSub').value)), 0, ''));
+      q('#appIconPicker').querySelectorAll('[data-icon]').forEach(b => b.addEventListener('click', e => {
+        e.preventDefault();
+        const p = b.dataset.icon;
+        q('#appIcon').value = p;
+        updatePreview('appIconPreview', p);
+        q('#appIconPicker').querySelectorAll('[data-icon]').forEach(x => x.classList.toggle('active', x === b));
+      }));
+      q('#appIcon').addEventListener('input', e => {
+        updatePreview('appIconPreview', e.target.value);
+        q('#appIconPicker').querySelectorAll('[data-icon]').forEach(x => x.classList.toggle('active', x.dataset.icon === e.target.value));
+      });
+      q('#appSearch').addEventListener('input', e => { appQuery = e.target.value; renderAppList(); });
+      q('#appFilter').addEventListener('change', e => { appFilter = e.target.value; renderAppList(); });
+      q('#appSort').addEventListener('change', e => { appSort = e.target.value; renderAppList(); });
       q('#appDlMode').addEventListener('change', e => { q('#appDlCustom').hidden = e.target.value !== 'custom'; });
       q('#toggleAppDlPass').addEventListener('click', e => {
         e.preventDefault(); const inp = q('#appDlPass');
@@ -643,14 +743,16 @@
           version: f.get('version').trim(), size: f.get('size').trim(), icon: f.get('icon').trim(),
           download_url: f.get('download_url').trim(), updated_at: f.get('updated_at').trim(),
           summary: f.get('summary').trim(), desc: f.get('desc').trim(),
-          recommended: f.get('recommended') === 'on', visible: f.get('visible') === 'on', downloads: 0
+          hot: Math.max(0, Number(f.get('hot')) || 0),
+          recommended: f.get('recommended') === 'on', visible: f.get('visible') === 'on',
+          downloads: Math.max(0, Number(f.get('downloads')) || 0)
         };
         if (dlMode === 'free') item.dl_free = true;
         else if (dlMode === 'custom') {
           if (dlRaw) item.dl_pass = SULIU_PASS.hashPass(dlRaw, item.id);
           else if (oldApp.dl_pass) item.dl_pass = oldApp.dl_pass;
         }
-        if (editAppId) { const i = D.apps.findIndex(x => x.id === editAppId); item.downloads = D.apps[i].downloads || 0; D.apps[i] = item; }
+        if (editAppId) { const i = D.apps.findIndex(x => x.id === editAppId); D.apps[i] = item; }
         else D.apps.push(item);
         save((editAppId ? 'Update app: ' : 'Add app: ') + item.name);
         editAppId = 0; render();
@@ -660,14 +762,7 @@
       q('#appIcon').addEventListener('input', e => updatePreview('appIconPreview', e.target.value));
       q('#pkgFile').addEventListener('change', e => handleFileUpload(e.target.files[0], 'appDownload'));
       q('#uploadPkgBtn').addEventListener('click', e => { e.preventDefault(); q('#pkgFile').click(); });
-      document.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => { editAppId = Number(b.dataset.edit); render(); window.scrollTo(0, 0); }));
-      document.querySelectorAll('[data-toggle]').forEach(b => b.addEventListener('click', () => {
-        const x = D.apps.find(a => a.id === Number(b.dataset.toggle)); x.visible = x.visible === false;
-        save((x.visible ? 'Publish app: ' : 'Unpublish app: ') + x.name); render();
-      }));
-      document.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => {
-        if (confirm('确认删除该应用？')) { const x = D.apps.find(a => a.id === Number(b.dataset.del)); D.apps = D.apps.filter(a => a.id !== Number(b.dataset.del)); save('Delete app: ' + (x ? x.name : '')); render(); }
-      }));
+      renderAppList();
       if (q('#cancelEdit')) q('#cancelEdit').addEventListener('click', () => { editAppId = 0; render(); });
     } else if (tab === 'cats') {
       const syncParentSelect = () => {
