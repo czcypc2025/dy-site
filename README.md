@@ -4,7 +4,7 @@
 
 - 前台首页：`https://st.slios.cn/`（镜像：`https://dy.slios.cn/`）
 - 管理入口：`https://st.slios.cn/cypc/`（默认 龙叔 / baomso，前台已不显示入口）
-- IOS定制入口：`https://vv.lpwfk.cn`（可在后台「广告管理 → IOS定制」修改）
+- IOS定制入口：`https://udid.slios.cn`（可在后台「广告管理 → IOS定制」修改）
 
 ## 三级分类结构
 

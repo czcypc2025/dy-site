@@ -2,7 +2,7 @@
   const D = window.SULIU_DATA || { site: {}, banner: {}, ios: {}, categories: [], apps: [] };
   const site = D.site || {};
   const banner = D.banner || {};
-  const ios = D.ios || { enabled: true, link: 'https://vv.lpwfk.cn' };
+  const ios = D.ios || { enabled: true, link: 'https://udid.slios.cn' };
   const allCats = (D.categories || []).filter(c => c.visible !== false);
   const byId = {};
   allCats.forEach(c => { byId[c.id] = c; });
@@ -43,7 +43,7 @@
   const colorOf = a => brandColors[a.name] || [palette[Math.abs(Number(a.id) || 0) % palette.length], palette[(Math.abs(Number(a.id) || 0) + 2) % palette.length]];
   const iconHtml = a => a.icon ? `<img src="${esc(a.icon)}" alt="">` : esc((a.name || '?').trim().slice(0, 1));
   const iconStyle = a => a.icon ? '' : `background:linear-gradient(135deg,${colorOf(a)[0]},${colorOf(a)[1]})`;
-  const safeLink = url => /^https?:\/\//i.test(url || '') ? url : 'https://' + (url || 'vv.lpwfk.cn');
+  const safeLink = url => /^https?:\/\//i.test(url || '') ? url : 'https://' + (url || 'udid.slios.cn');
 
   function toast(msg) {
     const t = $('toast'); t.textContent = msg; t.classList.add('show');
@@ -70,7 +70,7 @@
     }
   }
 
-  const iosLink = safeLink(ios.link || 'https://vv.lpwfk.cn');
+  const iosLink = safeLink(ios.link || 'https://udid.slios.cn');
   if (ios.enabled === false) {
     $('iosCard').style.display = 'none'; $('iosNav').style.display = 'none';
   } else {

@@ -26,7 +26,7 @@
   const setSyncState = (sha, ok) => localStorage.setItem(SYNC_STATE_KEY, JSON.stringify({ at: new Date().toLocaleString(), sha: sha || '', ok: !!ok }));
   let D;
   try { D = JSON.parse(localStorage.getItem(DATA_KEY)) || defaults(); } catch { D = defaults(); }
-  D.ios = D.ios || { enabled: true, badge: 'APPLE CUSTOM', title: 'IOS定制', subtitle: '苹果端专属定制入口 · 一对一配置与安装指导', button: '立即进入', link: 'https://vv.lpwfk.cn', image: '' };
+  D.ios = D.ios || { enabled: true, badge: 'APPLE CUSTOM', title: 'IOS定制', subtitle: '苹果端专属定制入口 · 一对一配置与安装指导', button: '立即进入', link: 'https://udid.slios.cn', image: '' };
   D.categories = D.categories || [];
   D.apps = D.apps || [];
   let tab = 'system', editAppId = 0, editCatId = 0;
@@ -467,7 +467,7 @@
             <label><span>角标文字</span><input name="badge" value="${esc(io.badge || 'APPLE CUSTOM')}"></label>
             <label><span>标题</span><input name="title" value="${esc(io.title || 'IOS定制')}"></label>
             <label><span>按钮文案</span><input name="button" value="${esc(io.button || '立即进入')}"></label>
-            <label><span>入口链接 *</span><input name="link" value="${esc(io.link || 'https://vv.lpwfk.cn')}" placeholder="https://vv.lpwfk.cn"></label>
+            <label><span>入口链接 *</span><input name="link" value="${esc(io.link || 'https://udid.slios.cn')}" placeholder="https://udid.slios.cn"></label>
           </div>
           <label><span>副标题说明</span><input name="subtitle" value="${esc(io.subtitle)}"></label>
           <label><span>卡片背景图（可选，上传或填写图片地址）</span>
@@ -815,7 +815,7 @@
         D.ios = {
           enabled: f.get('enabled') === 'on', badge: f.get('badge').trim(), title: f.get('title').trim(),
           subtitle: f.get('subtitle').trim(), button: f.get('button').trim(),
-          link: f.get('link').trim() || 'https://vv.lpwfk.cn', image: f.get('image').trim()
+          link: f.get('link').trim() || 'https://udid.slios.cn', image: f.get('image').trim()
         };
         save('Update IOS custom entry'); render();
       });
