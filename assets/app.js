@@ -59,14 +59,22 @@
   $('siteName').textContent = site.name || '神探系列';
   $('siteTagline').textContent = site.tagline || '专属定制 · 精选应用';
   $('footerText').textContent = site.footer || ('© ' + new Date().getFullYear() + ' ' + (site.name || '神探系列'));
-  if (banner.enabled === false) $('banner').style.display = 'none';
+  // Hero 区：品牌大标题（末词渐变强调）+ 副文，来自后台横幅配置或站点信息
+  const heroTitleText = banner.title || site.name || '神探系列';
+  const heroParts = heroTitleText.trim().split(/\s+/);
+  $('heroTitle').innerHTML = heroParts.length > 1
+    ? esc(heroParts.slice(0, -1).join(' ')) + ' <em>' + esc(heroParts[heroParts.length - 1]) + '</em>'
+    : esc(heroTitleText);
+  $('heroSub').textContent = banner.subtitle || site.tagline || '';
+  // 横幅图卡：启用且有图时显示为圆角图卡，可点击跳转
+  const bannerBox = $('banner');
+  if (banner.enabled === false || !banner.image) bannerBox.style.display = 'none';
   else {
-    if (banner.image) $('bannerImg').src = banner.image;
-    $('bannerTitle').textContent = banner.title || site.name || '神探系列';
-    $('bannerSubtitle').textContent = banner.subtitle || site.tagline || '';
+    bannerBox.hidden = false;
+    $('bannerImg').src = banner.image;
     if (banner.link) {
-      $('banner').style.cursor = 'pointer';
-      $('banner').addEventListener('click', () => window.open(banner.link, '_blank', 'noopener'));
+      bannerBox.style.cursor = 'pointer';
+      bannerBox.addEventListener('click', () => window.open(banner.link, '_blank', 'noopener'));
     }
   }
 
@@ -169,19 +177,44 @@
     return null;
   };
   const unlockKey = a => 'suliu_dl_ok_' + a.id + '_' + String((passOf(a) || {}).stored || '').slice(-12);
-  function rowHtml(a) {
+  /** 平台判定：一级分类名含 苹果/iOS → ios（OTA 安装语义），否则 android（APK 下载语义） */
+  const platOf = a => /苹果|ios/i.test((a._top && a._top.name) || '') ? 'ios' : 'android';
+  const ICO_DL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11"/><path d="M7.6 10.4L12 14.8l4.4-4.4"/><path d="M4.5 19.5h15"/></svg>';
+  const ICO_IOS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></svg>';
+  const ICO_INFO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 10.5V16"/><path d="M12 7.8v.2"/></svg>';
+  function dlBtnHtml(a, block) {
+    const plat = platOf(a);
     const locked = !!passOf(a);
+    const ready = a.download_url ? '1' : '0';
+    const cls = plat === 'ios' ? 'btn btn-dark' : 'btn btn-install' + (ready === '0' ? ' is-off' : '');
+    const label = ready === '0' ? '暂未配置' : locked ? (plat === 'ios' ? '输入密码安装' : '输入密码下载') : (plat === 'ios' ? '立即安装' : '立即下载');
+    const ico = plat === 'ios' ? ICO_IOS : ICO_DL;
+    return `<button class="${cls} ${block || ''}" data-dl="${a.id}" data-ready="${ready}" data-plat="${plat}" title="${plat === 'ios' ? 'iOS 在线安装' : '安卓 APK 下载'} ${esc(a.name)}">${ico}${label}</button>`;
+  }
+  function cardHtml(a) {
+    const plat = platOf(a);
     const hot = Number(a.hot) || 0;
-    return `<div class="app-row">
-      <button class="app-row-main" data-detail="${a.id}" title="${esc(a.name)} · 查看详情">
-        <span class="icon" style="${iconStyle(a)}">${iconHtml(a)}</span>
-        <span class="app-row-name">${esc(a.name)}</span>
-        ${locked ? '<span class="dl-lock" title="需要下载密码">密</span>' : ''}
-        ${hot > 0 ? `<span class="app-hot" title="下载热度 ${hot}">热 ${hot}</span>` : ''}
+    const desc = (a.desc || a.summary || '').trim() || (pathOf(a) + (a.updated_at ? ' · 更新于 ' + a.updated_at : ''));
+    return `<article class="app-card" data-plat="${plat}">
+      <div class="card-top">
+        <span class="app-icon" style="${iconStyle(a)}">${iconHtml(a)}</span>
+        <div class="app-meta">
+          <div class="app-name">${esc(a.name)}</div>
+          <div class="app-tags">
+            <span class="app-tag tag-plat">${plat === 'ios' ? 'iOS' : 'Android'}</span>
+            <span class="app-tag">官方</span>
+            ${passOf(a) ? '<span class="app-tag tag-lock" title="需要下载密码">需密码</span>' : ''}
+            ${hot > 0 ? `<span class="app-tag tag-hot" title="下载热度 ${hot}">热 ${hot}</span>` : ''}
+          </div>
+        </div>
         <span class="app-dlcount" title="累计下载 ${downloadCount(a).toLocaleString()} 次">下载 ${downloadCount(a).toLocaleString()}</span>
-      </button>
-      <button class="dl-btn" data-dl="${a.id}" title="下载 ${esc(a.name)}">下载</button>
-    </div>`;
+      </div>
+      <p class="app-desc">${esc(desc)}</p>
+      <div class="btn-row">
+        ${dlBtnHtml(a)}
+        <button class="btn btn-ghost" data-detail="${a.id}" title="${esc(a.name)} · 查看详情">${ICO_INFO}详情</button>
+      </div>
+    </article>`;
   }
 
   function renderSections() {
@@ -213,18 +246,18 @@
     const groupList = Object.values(groups).sort((x, y) =>
       (subOrder[x.name] || 0) - (subOrder[y.name] || 0) || x.name.localeCompare(y.name, 'zh')
     );
-    host.innerHTML = '<div class="group-grid">' + groupList.map(g => {
+    host.innerHTML = groupList.map(g => {
       const orderedTops = g.tops.slice().sort((x, y) => (x.sort || 0) - (y.sort || 0) || (x.id || 0) - (y.id || 0));
       const merged = orderedTops.length > 1;
       const scope = merged ? orderedTops.map(t => t.name.replace(/系列$/, '')).join(' · ') : orderedTops[0].name;
       return `<section class="group">
-        <div class="group-head">
-          <h3 class="group-title" title="${esc(g.tops.map(t => t.name).join(' / '))} › ${esc(g.name)}"><span>${esc(g.name)}</span>${merged ? `<em class="group-merge">${esc(scope)}</em>` : ''}</h3>
-          <span class="group-count">${g.items.length}</span>
+        <div class="section-head group-head">
+          <h3 title="${esc(g.tops.map(t => t.name).join(' / '))} › ${esc(g.name)}">${esc(g.name)}</h3>
+          <span>${merged ? esc(scope) + ' · ' : ''}共 ${g.items.length} 款</span>
         </div>
-        <div class="app-list">${g.items.map(rowHtml).join('')}</div>
+        <div class="card-grid">${g.items.map(cardHtml).join('')}</div>
       </section>`;
-    }).join('') + '</div>';
+    }).join('');
 
     host.querySelectorAll('[data-detail]').forEach(b => b.addEventListener('click', () => openDetail(Number(b.dataset.detail))));
     host.querySelectorAll('[data-dl]').forEach(b => b.addEventListener('click', () => doDownload(Number(b.dataset.dl))));
@@ -233,18 +266,20 @@
   function openDetail(id) {
     const a = enriched.find(x => x.id === id);
     if (!a) return;
+    const plat = platOf(a);
     $('mIcon').innerHTML = iconHtml(a);
     $('mIcon').setAttribute('style', iconStyle(a));
     $('mName').textContent = a.name || '';
     $('mCat').textContent = pathOf(a) + (a.updated_at ? ' · 更新于 ' + a.updated_at : '');
     $('mSpecs').innerHTML = [
+      plat === 'ios' ? 'iOS · 在线安装' : 'Android · APK 下载',
       a.version ? '版本 ' + a.version : '', a.size ? '大小 ' + a.size : '',
       Number(a.hot) > 0 ? '热度 ' + Number(a.hot).toLocaleString() : '',
       '下载 ' + downloadCount(a).toLocaleString(),
-      passOf(a) ? '需下载密码' : ''
+      passOf(a) ? (plat === 'ios' ? '需安装密码' : '需下载密码') : ''
     ].filter(Boolean).map(s => `<span class="spec">${esc(s)}</span>`).join('');
     $('mDesc').textContent = a.desc || a.summary || '暂无详细说明。';
-    $('mDownload').textContent = a.download_url ? (passOf(a) ? '输入密码下载' : '立即下载') : '下载地址待配置';
+    $('mDownload').outerHTML = dlBtnHtml(a, 'btn-block').replace('<button ', '<a id="mDownload" href="javascript:void(0)" ').replace('</button>', '</a>');
     $('mDownload').onclick = e => { e.preventDefault(); doDownload(a.id); };
     $('modalMask').classList.add('show');
   }
