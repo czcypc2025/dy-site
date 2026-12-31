@@ -31,6 +31,24 @@
   D.apps = D.apps || [];
   let tab = 'system', editAppId = 0, editCatId = 0;
   let appQuery = '', appFilter = 'all', appSort = 'hot';
+  // 防旧缓存保护：本页只有成功拉取过仓库数据后，才允许向仓库推送，避免旧缓存把过期数据写回远端
+  let syncedOnce = false;
+  let pulling = false;
+  async function refreshRemote(silent) {
+    const cfg = getSync();
+    if (pulling || !cfg.token || sessionStorage.getItem(SESS_KEY) !== '1') return;
+    pulling = true;
+    try {
+      const { data } = await pullFromGithub(cfg);
+      syncedOnce = true;
+      if (JSON.stringify(data) !== JSON.stringify(D)) {
+        D = data; localStorage.setItem(DATA_KEY, JSON.stringify(D));
+        render();
+        if (!silent) toast('已加载仓库最新数据');
+      }
+    } catch (err) { if (!silent) toast('拉取失败：' + err.message, true); }
+    pulling = false;
+  }
   // 官方 App Store 应用图标（本地托管，预留常用品牌，点选即加载）
   const ICON_GROUPS = ['全部', '短视频', '社交', '办公', '影音', '购物', '生活出行', 'AI工具', '已抓取'];
   const ICON_LIBRARY = [
@@ -329,6 +347,10 @@
     localStorage.setItem(DATA_KEY, JSON.stringify(D));
     const cfg = getSync();
     if (cfg.auto && cfg.token) {
+      if (!syncedOnce) {
+        toast('本页数据尚未与仓库对齐（可能是旧缓存），为防覆盖已暂不同步；请到「Git 自动同步」点「从仓库拉取最新数据」后再操作', true);
+        return;
+      }
       toast('已保存，正在自动同步到 GitHub…');
       pushToGithub(cfg, msg).then(sha => {
         setSyncState(sha, true);
@@ -354,15 +376,7 @@
   function showAdmin() {
     $('loginView').style.display = 'none'; $('adminView').style.display = ''; render();
     const cfg = getSync();
-    if (cfg.token) {
-      pullFromGithub(cfg).then(({ data }) => {
-        const remote = JSON.stringify(data);
-        if (remote !== JSON.stringify(D)) {
-          D = data; localStorage.setItem(DATA_KEY, remote); render();
-          toast('已加载仓库最新数据');
-        }
-      }).catch(() => {});
-    }
+    if (cfg.token) refreshRemote(false);
     discoverSavedIcons();
   }
 
@@ -370,6 +384,7 @@
     tab = name; editAppId = 0; editCatId = 0;
     $('sideNav').querySelectorAll('button').forEach(x => x.classList.toggle('active', x.dataset.tab === name));
     render();
+    refreshRemote(true); // 每次切换页签静默对齐仓库，防止页面久置后用过期数据操作
   }
   $('sideNav').addEventListener('click', e => {
     const b = e.target.closest('button[data-tab]'); if (!b) return;
@@ -1036,19 +1051,17 @@
           token: (f.get('token') || '').trim() || old.token, auto: f.get('auto') === 'on', tokenCleared: false
         };
         if (!cfg.token) { toast('请先恢复内置令牌或填写 GitHub 令牌', true); return; }
+        if (!syncedOnce) { toast('请先点「从仓库拉取最新数据」对齐仓库数据后再同步，避免旧缓存覆盖远端', true); return; }
         localStorage.setItem(SYNC_KEY, JSON.stringify(cfg));
         toast('正在同步到 GitHub…');
         try { const sha = await pushToGithub(cfg, 'Sync data.js from admin panel'); setSyncState(sha, true); toast('同步成功，约 1 分钟后公网生效'); render(); }
         catch (err) { setSyncState('', false); toast('同步失败：' + err.message, true); }
       });
-      q('#pullNow').addEventListener('click', async () => {
+      q('#pullNow').addEventListener('click', () => {
         const cfg = getSync();
         if (!cfg.token) { toast('请先恢复内置令牌或填写 GitHub 令牌', true); return; }
-        try {
-          const { data } = await pullFromGithub(cfg);
-          D = data; localStorage.setItem(DATA_KEY, JSON.stringify(D));
-          toast('已从仓库拉取最新数据'); render();
-        } catch (err) { toast('拉取失败：' + err.message, true); }
+        toast('正在从仓库拉取最新数据…');
+        refreshRemote(false);
       });
       q('#openFront').addEventListener('click', () => window.open('../index.html?t=' + Date.now(), '_blank', 'noopener'));
       if (q('#clearToken')) q('#clearToken').addEventListener('click', () => {
