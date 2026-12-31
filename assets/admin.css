@@ -182,6 +182,7 @@ pre.code{background:#0f172a;color:#e2e8f0;border:1px solid var(--line);border-ra
 .theme-swatch::after{content:"";position:absolute;left:6px;right:6px;top:11px;height:4px;border-radius:3px;background:currentColor;opacity:.92}
 .swatch-gold{background:#0a0c11;color:#e6b45a}
 .swatch-blue{background:#f3f6fb;color:#2563eb}
+.swatch-jade{background:#f5fbfa;color:#08c39b}
 .theme-opt-text{display:flex;flex-direction:column;min-width:0}
 .theme-opt-text b{font-size:13px;color:#0f172a}
 .theme-opt-text small{font-size:11px;color:var(--muted)}

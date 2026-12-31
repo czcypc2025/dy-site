@@ -1,6 +1,7 @@
-/* ===== 神探系列 · kj123 风格基座（变量驱动双主题） =====
-   software  = 青绿清爽风（参照 kj123.top）
-   dark-gold = 同构暗金品牌风（默认） */
+/* ===== 神探系列 · kj123 风格基座（变量驱动三主题） =====
+   qingyu    = 青玉风格（青绿清爽，参照 kj123.top，默认）
+   software  = 软件行业风（浅底蓝调，科技蓝）
+   dark-gold = 同构暗金品牌风（深底金饰） */
 :root{
   --bg:#0b0e13;--card:#141924;--card-2:#1a2030;--soft:rgba(230,180,90,.10);
   --ink:#f0f3f9;--ink-2:#9aa5b8;--ink-3:#6f7b90;
@@ -16,7 +17,8 @@
   --glow-1:rgba(230,180,90,.14);--glow-2:rgba(94,234,212,.07);
   --font:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
 }
-html[data-theme="software"]{
+/* 青玉风格：青绿清爽（默认） */
+html[data-theme="qingyu"]{
   --bg:#F5FBFA;--card:#FFFFFF;--card-2:#F0F6F5;--soft:#E6FAF5;
   --ink:#0E2723;--ink-2:#5B7772;--ink-3:#8DA5A1;
   --brand:#08C39B;--brand-deep:#02A183;--brand-light:#18D6AC;--brand-glow:rgba(8,195,155,.4);
@@ -29,6 +31,21 @@ html[data-theme="software"]{
   --shadow:0 18px 40px -24px rgba(4,120,100,.45);
   --shadow-lift:0 26px 46px -26px rgba(4,120,100,.55);
   --glow-1:rgba(8,195,155,.30);--glow-2:rgba(0,180,255,.16);
+}
+/* 软件行业风：浅底蓝调 */
+html[data-theme="software"]{
+  --bg:#F3F6FB;--card:#FFFFFF;--card-2:#EEF2F8;--soft:#E8F1FF;
+  --ink:#0F172A;--ink-2:#64748B;--ink-3:#94A3B8;
+  --brand:#2563EB;--brand-deep:#1D4ED8;--brand-light:#60A5FA;--brand-glow:rgba(37,99,235,.35);
+  --line:rgba(37,99,235,.14);--line-strong:rgba(37,99,235,.35);
+  --on-brand:#fff;--on-dark:#fff;
+  --dark-btn:linear-gradient(135deg,#1E3A8A,#0F172A);
+  --hot:#E11D48;--hot-soft:#FFE4E6;--err:#e11d48;
+  --topbar-bg:rgba(243,246,251,.82);
+  --radius:22px;--radius-sm:13px;
+  --shadow:0 18px 40px -24px rgba(37,99,235,.38);
+  --shadow-lift:0 26px 46px -26px rgba(37,99,235,.5);
+  --glow-1:rgba(37,99,235,.22);--glow-2:rgba(14,165,233,.14);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}

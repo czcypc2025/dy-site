@@ -50,8 +50,10 @@
     clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.remove('show'), 2400);
   }
 
-  const themeMode = document.documentElement.dataset.theme === 'software' ? 'software' : 'dark-gold';
-  if (site.theme && themeMode !== 'software') {
+  // 三主题：qingyu 青玉风格（默认）/ software 软件行业风 / dark-gold 暗黑金档案风；自定义强调色仅暗黑金风生效
+  const THEMES = ['qingyu', 'software', 'dark-gold'];
+  const themeMode = THEMES.indexOf(document.documentElement.dataset.theme) >= 0 ? document.documentElement.dataset.theme : 'qingyu';
+  if (site.theme && themeMode === 'dark-gold') {
     document.documentElement.style.setProperty('--primary', site.theme);
     document.documentElement.style.setProperty('--primary-dark', site.theme);
   }

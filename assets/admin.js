@@ -393,6 +393,7 @@
   function viewSystem() {
     const s = D.site || {};
     const theme = s.theme || '#e6b45a';
+    const tm = ['qingyu', 'software', 'dark-gold'].indexOf(s.themeMode) >= 0 ? s.themeMode : 'qingyu';
     const cfg = getSync();
     const totalDl = D.apps.reduce((n, x) => n + (Number(x.downloads) || 0), 0);
     const hotCount = D.apps.filter(x => Number(x.hot) >= 500).length;
@@ -415,22 +416,27 @@
           <label><span>页脚文字</span><input name="footer" value="${esc(s.footer)}"></label>
           <label><span>网站风格（前台整站切换）</span>
             <div class="theme-picker">
-              <label class="theme-opt ${s.themeMode !== 'software' ? 'active' : ''}">
-                <input type="radio" name="themeMode" value="dark-gold" ${s.themeMode !== 'software' ? 'checked' : ''}>
-                <span class="theme-swatch swatch-gold"></span>
-                <span class="theme-opt-text"><b>暗黑金档案风</b><small>深底金饰 · 沉稳质感</small></span>
+              <label class="theme-opt ${tm === 'qingyu' ? 'active' : ''}">
+                <input type="radio" name="themeMode" value="qingyu" ${tm === 'qingyu' ? 'checked' : ''}>
+                <span class="theme-swatch swatch-jade"></span>
+                <span class="theme-opt-text"><b>青玉风格</b><small>青绿浅底 · 清爽通透（默认）</small></span>
               </label>
-              <label class="theme-opt ${s.themeMode === 'software' ? 'active' : ''}">
-                <input type="radio" name="themeMode" value="software" ${s.themeMode === 'software' ? 'checked' : ''}>
+              <label class="theme-opt ${tm === 'software' ? 'active' : ''}">
+                <input type="radio" name="themeMode" value="software" ${tm === 'software' ? 'checked' : ''}>
                 <span class="theme-swatch swatch-blue"></span>
                 <span class="theme-opt-text"><b>软件行业风</b><small>浅底蓝调 · 清爽专业</small></span>
+              </label>
+              <label class="theme-opt ${tm === 'dark-gold' ? 'active' : ''}">
+                <input type="radio" name="themeMode" value="dark-gold" ${tm === 'dark-gold' ? 'checked' : ''}>
+                <span class="theme-swatch swatch-gold"></span>
+                <span class="theme-opt-text"><b>暗黑金档案风</b><small>深底金饰 · 沉稳质感</small></span>
               </label>
             </div>
           </label>
           <label><span>主题强调色（仅暗黑金风生效）</span>
             <div class="inline">
               <input type="color" name="theme" value="${esc(theme)}" style="width:64px;flex:none;padding:3px;height:40px">
-              <span class="hint">软件行业风固定使用科技蓝；保存后前台自动生效</span>
+              <span class="hint">青玉风格固定青玉绿、软件行业风固定科技蓝；保存后前台自动生效</span>
             </div>
           </label>
           <button class="btn btn-primary" type="submit">保存基础设置</button>
@@ -794,7 +800,7 @@
     if (tab === 'system') {
       q('#siteForm').addEventListener('submit', e => {
         e.preventDefault(); const f = new FormData(e.target);
-        D.site = Object.assign({}, D.site, { name: f.get('name').trim(), tagline: f.get('tagline').trim(), footer: f.get('footer').trim(), themeMode: f.get('themeMode') === 'software' ? 'software' : 'dark-gold', theme: f.get('theme') || '#e6b45a' });
+        D.site = Object.assign({}, D.site, { name: f.get('name').trim(), tagline: f.get('tagline').trim(), footer: f.get('footer').trim(), themeMode: ['dark-gold', 'software', 'qingyu'].indexOf(f.get('themeMode')) >= 0 ? f.get('themeMode') : 'qingyu', theme: f.get('theme') || '#e6b45a' });
         save('Update site settings'); render();
       });
       q('#siteForm').querySelectorAll('input[name="themeMode"]').forEach(r => r.addEventListener('change', () => {
