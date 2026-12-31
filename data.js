@@ -5,7 +5,8 @@ window.SULIU_DATA = {
     "tagline": "专属定制 · 精选应用",
     "footer": "© 2026 神探出品 必是精品  · 站长 ST - SLIOS",
     "themeMode": "qingyu",
-    "theme": "#e6b45a"
+    "theme": "#e6b45a",
+    "dl_epoch": "20261231"
   },
   "banner": {
     "enabled": true,
@@ -296,7 +297,7 @@ window.SULIU_DATA = {
       "hot": 980,
       "recommended": true,
       "visible": true,
-      "downloads": 1526
+      "downloads": 0
     },
     {
       "id": 26,
@@ -311,7 +312,7 @@ window.SULIU_DATA = {
       "desc": "安卓微商软件",
       "recommended": true,
       "visible": true,
-      "downloads": 934,
+      "downloads": 0,
       "hot": 720
     },
     {
@@ -328,7 +329,7 @@ window.SULIU_DATA = {
       "hot": 860,
       "recommended": true,
       "visible": true,
-      "downloads": 1208
+      "downloads": 0
     },
     {
       "id": 28,
@@ -343,7 +344,7 @@ window.SULIU_DATA = {
       "desc": "微信秒",
       "recommended": true,
       "visible": true,
-      "downloads": 812,
+      "downloads": 0,
       "hot": 640
     },
     {
@@ -359,7 +360,7 @@ window.SULIU_DATA = {
       "desc": "安卓QQ秒",
       "recommended": true,
       "visible": true,
-      "downloads": 675,
+      "downloads": 0,
       "hot": 530
     },
     {
@@ -376,7 +377,7 @@ window.SULIU_DATA = {
       "hot": 410,
       "recommended": true,
       "visible": true,
-      "downloads": 523
+      "downloads": 0
     },
     {
       "id": 31,
@@ -385,14 +386,14 @@ window.SULIU_DATA = {
       "version": "41.7.0",
       "size": "650",
       "icon": "assets/icons/official/douyin.png",
-      "download_url": "https://vv.lpwfk.cn/",
+      "download_url": "https://udid.slios.cn/",
       "updated_at": "2026-12-26",
       "summary": "",
       "desc": "",
       "hot": 960,
       "recommended": true,
       "visible": true,
-      "downloads": 1842
+      "downloads": 0
     },
     {
       "id": 32,
@@ -401,14 +402,14 @@ window.SULIU_DATA = {
       "version": "41.7.0",
       "size": "650",
       "icon": "assets/icons/official/douyin-jingxuan.png",
-      "download_url": "https://vv.lpwfk.cn/",
+      "download_url": "https://udid.slios.cn/",
       "updated_at": "2026-12-26",
       "summary": "",
       "desc": "",
       "hot": 890,
       "recommended": true,
       "visible": true,
-      "downloads": 1365
+      "downloads": 0
     },
     {
       "id": 33,
@@ -417,14 +418,14 @@ window.SULIU_DATA = {
       "version": "41.7.0",
       "size": "650",
       "icon": "assets/icons/official/dingtalk.png",
-      "download_url": "https://vv.lpwfk.cn/",
+      "download_url": "https://udid.slios.cn/",
       "updated_at": "2026-12-26",
       "summary": "",
       "desc": "",
       "hot": 760,
       "recommended": true,
       "visible": true,
-      "downloads": 1088
+      "downloads": 0
     },
     {
       "id": 34,
@@ -433,14 +434,14 @@ window.SULIU_DATA = {
       "version": "",
       "size": "",
       "icon": "assets/icons/official/dingtalk.png",
-      "download_url": "https://vv.lpwfk.cn/",
+      "download_url": "https://udid.slios.cn/",
       "updated_at": "2026-12-26",
       "summary": "",
       "desc": "",
       "hot": 690,
       "recommended": true,
       "visible": true,
-      "downloads": 947
+      "downloads": 0
     },
     {
       "id": 35,
@@ -449,14 +450,14 @@ window.SULIU_DATA = {
       "version": "8.0.79",
       "size": "380",
       "icon": "assets/icons/official/wechat.png",
-      "download_url": "https://vv.lpwfk.cn/",
+      "download_url": "https://udid.slios.cn/",
       "updated_at": "2026-12-26",
       "summary": "",
       "desc": "",
       "hot": 820,
       "recommended": true,
       "visible": true,
-      "downloads": 1210
+      "downloads": 0
     },
     {
       "id": 36,
@@ -465,14 +466,14 @@ window.SULIU_DATA = {
       "version": "41.7.0",
       "size": "650",
       "icon": "assets/icons/official/douyin.png",
-      "download_url": "https://vv.lpwfk.cn/",
+      "download_url": "https://udid.slios.cn/",
       "updated_at": "2026-12-26",
       "summary": "",
       "desc": "",
       "hot": 610,
       "recommended": true,
       "visible": true,
-      "downloads": 786
+      "downloads": 0
     },
     {
       "id": 37,
@@ -481,14 +482,14 @@ window.SULIU_DATA = {
       "version": "",
       "size": "",
       "icon": "assets/icons/official/douyin.png",
-      "download_url": "https://vv.lpwfk.cn/",
+      "download_url": "https://udid.slios.cn/",
       "updated_at": "2026-12-26",
       "summary": "",
       "desc": "",
       "hot": 740,
       "recommended": true,
       "visible": true,
-      "downloads": 1024
+      "downloads": 0
     },
     {
       "id": 38,
@@ -497,13 +498,13 @@ window.SULIU_DATA = {
       "version": "",
       "size": "",
       "icon": "assets/icons/official/douyin.png",
-      "download_url": "https://vv.lpwfk.cn/",
+      "download_url": "https://udid.slios.cn/",
       "updated_at": "2026-12-26",
       "summary": "",
       "desc": "",
       "recommended": true,
       "visible": true,
-      "downloads": 1430,
+      "downloads": 0,
       "hot": 910
     },
     {
@@ -513,14 +514,14 @@ window.SULIU_DATA = {
       "version": "",
       "size": "",
       "icon": "assets/icons/official/douyin-jingxuan.png",
-      "download_url": "https://vv.lpwfk.cn/",
+      "download_url": "https://udid.slios.cn/",
       "updated_at": "2026-12-26",
       "summary": "",
       "desc": "",
       "hot": 580,
       "recommended": true,
       "visible": true,
-      "downloads": 702
+      "downloads": 0
     },
     {
       "id": 40,
@@ -529,14 +530,14 @@ window.SULIU_DATA = {
       "version": "",
       "size": "",
       "icon": "assets/icons/official/douyin-jingxuan.png",
-      "download_url": "https://vv.lpwfk.cn/",
+      "download_url": "https://udid.slios.cn/",
       "updated_at": "2026-12-26",
       "summary": "抖音流水统计机器人",
       "desc": "",
       "hot": 470,
       "recommended": true,
       "visible": true,
-      "downloads": 568
+      "downloads": 0
     },
     {
       "id": 41,
@@ -552,7 +553,7 @@ window.SULIU_DATA = {
       "hot": 996,
       "recommended": true,
       "visible": true,
-      "downloads": 996
+      "downloads": 0
     }
   ]
 };

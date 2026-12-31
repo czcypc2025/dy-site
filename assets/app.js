@@ -167,9 +167,11 @@
     });
   }
 
+  // 下载计数命名空间：site.dl_epoch 变更即视为新一轮统计，旧浏览器本地累计自动作废
+  const DL_EPOCH = site.dl_epoch ? String(site.dl_epoch) : '';
+  const dlKey = id => 'shentan_dl_' + (DL_EPOCH ? DL_EPOCH + '_' : '') + id;
   function downloadCount(a) {
-    const key = 'shentan_dl_' + a.id;
-    return (Number(a.downloads) || 0) + (Number(localStorage.getItem(key)) || 0);
+    return (Number(a.downloads) || 0) + (Number(localStorage.getItem(dlKey(a.id))) || 0);
   }
   const globalPass = site.dl_password || '';
   const passOf = a => {
@@ -286,7 +288,7 @@
     $('modalMask').classList.add('show');
   }
   function performDownload(a) {
-    const key = 'shentan_dl_' + a.id;
+    const key = dlKey(a.id);
     try { localStorage.setItem(key, String((Number(localStorage.getItem(key)) || 0) + 1)); } catch (e) {}
     // 后台配置了自定义下载页则优先跳转；安卓默认进入本站下载落地页；苹果走 UDID 定制入口
     if (a.dl_page) { window.location.href = safeLink(a.dl_page); return; }

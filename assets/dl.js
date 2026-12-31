@@ -99,7 +99,8 @@
   };
   function perform() {
     if (!hasTarget) return;
-    const key = 'shentan_dl_' + a.id;
+    // 与首页同一计数命名空间（含 site.dl_epoch），保证两边累加同一条本地计数
+    const key = 'shentan_dl_' + (site.dl_epoch ? String(site.dl_epoch) + '_' : '') + a.id;
     try { localStorage.setItem(key, String((Number(localStorage.getItem(key)) || 0) + 1)); } catch (e) {}
     window.location.href = target;
   }
