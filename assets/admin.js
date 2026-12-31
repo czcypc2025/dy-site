@@ -585,12 +585,19 @@
             </div>
           </div>
           <div class="form-section"><span class="section-tag">04 · 下载与权限</span>
-            <label><span>下载链接（可上传安装包或填写外部下载地址）</span>
+            <label><span>下载链接（安卓必填：APK 地址或外部安装包链接；苹果端忽略，统一走 UDID 定制入口）</span>
               <div class="inline">
                 <input name="download_url" id="appDownload" value="${esc(a.download_url)}" placeholder="https://... 或 assets/uploads/app.apk">
                 <button class="btn btn-ghost btn-sm" id="uploadPkgBtn" type="button">上传安装包</button>
                 <input type="file" id="pkgFile" accept=".apk,.ipa,.zip,.rar,.7z,.exe,.dmg,.pkg,.sig,.bin" hidden>
               </div>
+            </label>
+            <label><span>自定义下载页（可选：填写后前台点击「立即下载」直接跳此页，不再使用本站下载落地页）</span>
+              <input name="dl_page" id="appDlPage" value="${esc(a.dl_page)}" placeholder="留空 = 使用本站下载落地页 dl.html?id=N；或填 https://... 外部下载页">
+              <span class="hint">本站落地页自动展示图标、版本、大小、安卓/苹果安装指引与下载密码验证</span>
+            </label>
+            <label><span>自定义安装指引（可选：每行一步，格式「步骤标题|步骤说明」，说明可留空；留空用默认指引）</span>
+              <textarea name="guide" id="appGuide" rows="4" placeholder="默认安卓指引：&#10;点「立即下载」，等待安装包下载完成|下载进度可在浏览器下载列表查看&#10;打开安装包并允许安装未知来源应用|按系统提示允许本次安装&#10;完成安装后返回桌面打开应用|若被拦截请确认来源为本站">${esc(a.guide)}</textarea>
             </label>
             <label><span>下载密码设置</span>
               <select name="dl_mode" id="appDlMode">
@@ -932,6 +939,10 @@
           recommended: f.get('recommended') === 'on', visible: f.get('visible') === 'on',
           downloads: Math.max(0, Number(f.get('downloads')) || 0)
         };
+        const dlPage = (f.get('dl_page') || '').trim();
+        const guideTxt = (f.get('guide') || '').trim();
+        if (dlPage) item.dl_page = dlPage;
+        if (guideTxt) item.guide = guideTxt;
         if (dlMode === 'free') item.dl_free = true;
         else if (dlMode === 'custom') {
           if (dlRaw) item.dl_pass = SULIU_PASS.hashPass(dlRaw, item.id);

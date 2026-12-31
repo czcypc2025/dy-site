@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>应用下载 · 神探系列</title>
+<meta name="description" content="应用下载与安装指引 · 神探系列">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<link rel="stylesheet" href="assets/dl.css?v=20261231b">
+<script>document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');</script>
+</head>
+<body>
+<button type="button" class="back-btn" id="backBtn" aria-label="返回首页">
+  <svg viewBox="0 0 24 24" fill="none"><path d="M15 5L8 12L15 19" stroke="#1c1c1e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+
+<div class="page" id="page" hidden>
+  <div class="hero-bg">
+    <div class="app-icon-wrap" id="dIcon"></div>
+    <h1 class="app-name" id="dName"></h1>
+    <div class="app-meta" id="dMeta"></div>
+  </div>
+
+  <div class="btn-area">
+    <a href="javascript:void(0)" class="main-btn" id="dBtn">立即下载</a>
+    <div class="btn-hint" id="dHint"></div>
+    <div class="pwd-box" id="pwdBox" hidden>
+      <h3 id="pwdTitle">请输入下载密码</h3>
+      <div class="error" id="pwdErr" hidden></div>
+      <form id="pwdForm">
+        <input type="password" id="pwdInput" placeholder="请输入下载密码" autocomplete="off">
+        <button type="submit" id="pwdSubmit">验证并下载</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="guide-title" id="guideTitle">安装指引</div>
+  <div id="guideSteps"></div>
+</div>
+
+<div class="page" id="missPage" hidden>
+  <div class="hero-bg">
+    <h1 class="app-name">未找到该应用</h1>
+    <div class="app-meta"><span>链接可能已失效，请返回首页重新选择</span></div>
+  </div>
+  <div class="btn-area"><a href="index.html" class="main-btn">返回首页</a></div>
+</div>
+
+<div class="footer">
+  <a href="index.html" class="report-link">返回应用首页</a>
+  <div class="infringement">本站仅提供应用分发服务，不存储任何应用内容。<br>如有侵权请联系我们删除。</div>
+  <div class="infringement" id="dFooter"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="assets/pass.js?v=20261231b"></script>
+<script src="assets/dl.js?v=20261231b"></script>
+</body>
+</html>

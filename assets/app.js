@@ -185,11 +185,11 @@
   function dlBtnHtml(a, block) {
     const plat = platOf(a);
     const locked = !!passOf(a);
-    const ready = a.download_url ? '1' : '0';
+    const ready = plat === 'ios' ? '1' : (a.download_url ? '1' : '0');
     const cls = plat === 'ios' ? 'btn btn-dark' : 'btn btn-install' + (ready === '0' ? ' is-off' : '');
-    const label = ready === '0' ? '暂未配置' : locked ? (plat === 'ios' ? '输入密码安装' : '输入密码下载') : (plat === 'ios' ? '立即安装' : '立即下载');
+    const label = ready === '0' ? '暂未配置' : locked ? (plat === 'ios' ? '输入密码进入定制' : '输入密码进入下载页') : (plat === 'ios' ? 'UDID定制' : '立即下载');
     const ico = plat === 'ios' ? ICO_IOS : ICO_DL;
-    return `<button class="${cls} ${block || ''}" data-dl="${a.id}" data-ready="${ready}" data-plat="${plat}" title="${plat === 'ios' ? 'iOS 在线安装' : '安卓 APK 下载'} ${esc(a.name)}">${ico}${label}</button>`;
+    return `<button class="${cls} ${block || ''}" data-dl="${a.id}" data-ready="${ready}" data-plat="${plat}" title="${plat === 'ios' ? '苹果 UDID 定制' : '进入下载页'} ${esc(a.name)}">${ico}${label}</button>`;
   }
   function cardHtml(a) {
     const plat = platOf(a);
@@ -272,11 +272,11 @@
     $('mName').textContent = a.name || '';
     $('mCat').textContent = pathOf(a) + (a.updated_at ? ' · 更新于 ' + a.updated_at : '');
     $('mSpecs').innerHTML = [
-      plat === 'ios' ? 'iOS · 在线安装' : 'Android · APK 下载',
+      plat === 'ios' ? 'iOS · UDID定制' : 'Android · 下载页安装',
       a.version ? '版本 ' + a.version : '', a.size ? '大小 ' + a.size : '',
       Number(a.hot) > 0 ? '热度 ' + Number(a.hot).toLocaleString() : '',
       '下载 ' + downloadCount(a).toLocaleString(),
-      passOf(a) ? (plat === 'ios' ? '需安装密码' : '需下载密码') : ''
+      passOf(a) ? (plat === 'ios' ? '需密码进入定制' : '需密码进入下载页') : ''
     ].filter(Boolean).map(s => `<span class="spec">${esc(s)}</span>`).join('');
     $('mDesc').textContent = a.desc || a.summary || '暂无详细说明。';
     $('mDownload').outerHTML = dlBtnHtml(a, 'btn-block').replace('<button ', '<a id="mDownload" href="javascript:void(0)" ').replace('</button>', '</a>');
@@ -285,8 +285,11 @@
   }
   function performDownload(a) {
     const key = 'shentan_dl_' + a.id;
-    localStorage.setItem(key, String((Number(localStorage.getItem(key)) || 0) + 1));
-    window.location.href = a.download_url;
+    try { localStorage.setItem(key, String((Number(localStorage.getItem(key)) || 0) + 1)); } catch (e) {}
+    // 后台配置了自定义下载页则优先跳转；安卓默认进入本站下载落地页；苹果走 UDID 定制入口
+    if (a.dl_page) { window.location.href = safeLink(a.dl_page); return; }
+    if (platOf(a) === 'ios') { window.location.href = iosLink; return; }
+    window.location.href = 'dl.html?id=' + encodeURIComponent(a.id);
   }
   let pendingPassApp = null;
   function closePass() {
@@ -295,8 +298,9 @@
   }
   function openPassModal(a) {
     pendingPassApp = a;
-    $('passTitle').textContent = '请输入下载密码';
-    $('passSub').textContent = a.dl_pass ? '「' + (a.name || '') + '」已设置独立下载密码' : '「' + (a.name || '') + '」受统一下载密码保护';
+    const plat = platOf(a);
+    $('passTitle').textContent = plat === 'ios' ? '请输入定制密码' : '请输入下载密码';
+    $('passSub').textContent = (a.dl_pass ? '「' + (a.name || '') + '」已设置独立密码' : '「' + (a.name || '') + '」受统一下载密码保护') + (plat === 'ios' ? '，验证后进入 UDID 定制' : '，验证后进入下载页');
     $('passInput').value = '';
     $('passErr').textContent = '';
     $('passMask').classList.add('show');
@@ -305,7 +309,8 @@
   function doDownload(id) {
     const a = enriched.find(x => x.id === id);
     if (!a) return;
-    if (!a.download_url) { toast('该应用尚未配置下载地址，请联系管理员'); return; }
+    const plat = platOf(a);
+    if (plat !== 'ios' && !a.download_url && !a.dl_page) { toast('该应用尚未配置下载地址，请联系管理员'); return; }
     const p = passOf(a);
     if (p) {
       let unlocked = false;
